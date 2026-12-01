@@ -1,3 +1,10 @@
+## [5.86.1](https://github.com/visitscotland/vs-component-library/compare/v5.86.0...v5.86.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **versions:** update bootstrap-vue-nuxt and fix babel compatibility issues ([39a2e43](https://github.com/visitscotland/vs-component-library/commit/39a2e43fa455779712245de786e4300aefd555c8))
+
 # [5.86.0](https://github.com/visitscotland/vs-component-library/compare/v5.85.0...v5.86.0) (2026-11-27)
 
 
