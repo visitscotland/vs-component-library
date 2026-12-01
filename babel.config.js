@@ -15,7 +15,9 @@
 
 module.exports = {
     presets: ['@babel/preset-env'],
-    ignore: [/node_modules[\\/](?!(bootstrap-vue|bootstrap-vue-next|pinia|@pinia[\\/]testing|@vue[\\/]devtools-api|@vue[\\/]devtools-kit|@vue[\\/]devtools-shared|nostics)[\\/])/],
+    // Bootstrap Vue 1.2.5 externalizes VueUse and reka-ui's ESM dependency ohash.
+    // Keep this allowlist aligned with Jest's transformIgnorePatterns.
+    ignore: [/node_modules[\\/](?!(bootstrap-vue|bootstrap-vue-next|pinia|@pinia[\\/]testing|@vue[\\/]devtools-api|@vue[\\/]devtools-kit|@vue[\\/]devtools-shared|nostics|@vueuse|ohash)[\\/])/],
     env: {
         test: {
             presets: ['@babel/preset-env'],
