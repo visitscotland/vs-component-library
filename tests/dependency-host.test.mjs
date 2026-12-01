@@ -10,6 +10,7 @@ import { runInNewContext } from 'node:vm';
 import YAML from 'yaml';
 import { planGroups, proposalFor } from '../ci/dependency-plan.mjs';
 import { prepareHost, reviewCheck } from '../ci/dependency-host.mjs';
+import { preparePublication } from '../ci/dependency-publication.mjs';
 import { candidateManifest, main as candidateMain } from '../ci/dependency-candidate.mjs';
 
 function inputFixture() {
@@ -464,7 +465,95 @@ test('rejected selectors and unsupported render commands remain in persisted fai
     }
 });
 
-test('compiled publication skips AI detection and requires the host body; no-op claims must match host evidence', () => {
+test('publication transports the complete host report without asking the reviewer to copy it', () => {
+    const root = mkdtempSync(join(tmpdir(), 'maintenance-publication-'));
+    try {
+        mkdirSync(join(root, 'triage-results'));
+        const validationPath = join(root, 'triage-results/validation.json');
+        const outputPath = join(root, 'agent_output.json');
+        const validation = {
+            passed: true,
+            reviewAccepted: true,
+            changed: ['package.json', 'yarn.lock'],
+            branch: 'dependency-maintenance-123-1',
+        };
+        const intent = {
+            errors: [],
+            items: [{
+                type: 'create_pull_request',
+                title: 'Dependency security and pin refresh',
+                branch: validation.branch,
+                body: 'host-validated-report',
+                draft: false,
+            }],
+        };
+        const body = '<!-- component-library-dependency-maintenance:v1 -->\r\n'
+            + '[#325](https://github.com/visitscotland/vs-component-library/security/dependabot/325)\r\n'
+            + '| @nuxt/scripts | 1.3.12 → 1.3.13 | "review" |\n'.repeat(1000)
+            + '</details>\n';
+        writeFileSync(join(root, 'triage-results/pr-body.md'), body);
+        const execute = (validationEdits = {
+        }, itemEdits = {
+        }, errors = []) => {
+            writeFileSync(validationPath, JSON.stringify({
+                ...validation,
+                ...validationEdits,
+            }));
+            writeFileSync(outputPath, JSON.stringify({
+                ...intent,
+                errors,
+                items: [{
+                    ...intent.items[0],
+                    ...itemEdits,
+                }],
+            }));
+            return preparePublication(join(root, 'triage-results'), outputPath);
+        };
+        assert.deepEqual(execute(), {
+            ...intent,
+            items: [{
+                ...intent.items[0],
+                body,
+            }],
+        });
+        assert.equal(JSON.parse(readFileSync(outputPath)).items[0].body, body);
+        assert.throws(() => execute({
+            passed: false,
+        }), /host validation/);
+        assert.throws(() => execute({
+            reviewAccepted: false,
+        }), /immutable review/);
+        assert.throws(() => execute({
+            changed: [],
+        }), /no-op/);
+        assert.throws(() => execute({
+        }, {
+            branch: 'another-branch',
+        }));
+        assert.throws(() => execute({
+        }, {
+            title: 'All findings fixed',
+        }));
+        assert.throws(() => execute({
+        }, {
+            type: 'noop',
+        }));
+        assert.throws(() => execute({
+        }, {
+            body: body.replace('visitscotland', 'visitscototland'),
+        }), /intent|prose/);
+        assert.throws(() => execute({
+        }, {
+        }, ['incomplete review']), /contains errors/);
+    } finally {
+        rmSync(root, {
+            recursive: true,
+            force: true,
+        });
+    }
+});
+
+test('compiled publication prepares and checks the host body in the publisher after artifact download', () => {
     const source = YAML.parse(readFileSync(new URL('../.github/workflows/dependency-maintenance-agent.md', import.meta.url), 'utf8').split('---')[1]);
     const compiled = YAML.parse(readFileSync(new URL('../.github/workflows/dependency-maintenance-agent.lock.yml', import.meta.url), 'utf8'));
     assert.equal(source.tools.bash, false);
@@ -474,7 +563,24 @@ test('compiled publication skips AI detection and requires the host body; no-op 
     assert.ok(!compiled.jobs.safe_outputs.needs.includes('detection'));
     assert.match(compiled.jobs.safe_outputs.if, /has_patch == 'true'/);
     assert.match(compiled.jobs.safe_outputs.if, /needs.agent.result == 'success'/);
-    const script = source.jobs.safe_outputs['pre-steps'].at(-1).with.script;
+    const steps = compiled.jobs.safe_outputs.steps;
+    const checkoutIndex = steps.findIndex((step) => step.name === 'Checkout repository (gh-aw default)');
+    const bodyIndex = steps.findIndex((step) =>
+        step.name === 'Populate publication body from the host-validated report');
+    const checkIndex = steps.findIndex((step) => step.name === 'Require exact host-validated PR body');
+    const publishIndex = steps.findIndex((step) => step.name === 'Process Safe Outputs');
+    assert.ok(checkoutIndex >= 0 && bodyIndex > checkoutIndex
+        && checkIndex > bodyIndex && publishIndex > checkIndex);
+    assert.ok(steps.slice(bodyIndex).every((step) =>
+        !step.uses?.startsWith('actions/download-artifact@')));
+    const prepareStep = source['safe-outputs'].steps.find((step) =>
+        step.name === steps[bodyIndex].name);
+    assert.equal(steps[bodyIndex].run, prepareStep.run);
+    assert.match(prepareStep.run, /ci\/dependency-publication\.mjs \/tmp\/maintenance-report "\$GH_AW_AGENT_OUTPUT"$/);
+    assert.equal(steps[bodyIndex].env.GH_AW_AGENT_OUTPUT, steps[publishIndex].env.GH_AW_AGENT_OUTPUT);
+    assert.equal(steps[checkIndex].env.GH_AW_AGENT_OUTPUT, steps[publishIndex].env.GH_AW_AGENT_OUTPUT);
+    const script = source['safe-outputs'].steps.at(-1).with.script;
+    assert.equal(steps[checkIndex].with.script, script);
     const core = {
         info() {},
     };
@@ -496,6 +602,7 @@ test('compiled publication skips AI detection and requires the host body; no-op 
         process: {
             env: {
                 RUNNER_TEMP: '/runtime',
+                GH_AW_AGENT_OUTPUT: '/downloaded/agent_output.json',
             },
         },
         require: (name) => {
