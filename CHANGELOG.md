@@ -1,3 +1,10 @@
+## [5.87.1](https://github.com/visitscotland/vs-component-library/compare/v5.87.0...v5.87.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **versions:** update some transitive dependencies ([085f407](https://github.com/visitscotland/vs-component-library/commit/085f4071647bf9da9a6fa3dd92fa4cc3bac8fcdb))
+
 # [5.87.0](https://github.com/visitscotland/vs-component-library/compare/v5.86.1...v5.87.0) (2026-12-01)
 
 
