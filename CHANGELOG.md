@@ -1,3 +1,11 @@
+# [5.87.0](https://github.com/visitscotland/vs-component-library/compare/v5.86.1...v5.87.0) (2026-12-01)
+
+
+### Features
+
+* **automation:** make remediation step more deterministic ([638f9e5](https://github.com/visitscotland/vs-component-library/commit/638f9e5f328278433b53a52a527763535c31f7c0))
+* **automation:** restore missing file ([d1fbf48](https://github.com/visitscotland/vs-component-library/commit/d1fbf48af70f1bbc89d4625d1c8e90a165bab492))
+
 ## [5.86.1](https://github.com/visitscotland/vs-component-library/compare/v5.86.0...v5.86.1) (2026-12-01)
 
 
