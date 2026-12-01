@@ -6,6 +6,13 @@ updates:
       interval: "daily"
     cooldown:
       default-days: 7
+    # Vue's Jest transformer still requires Babel core 7.x. Upgrade the
+    # transformer before allowing either side of the Babel toolchain onto 8.x.
+    ignore:
+      - dependency-name: "@babel/core"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@babel/preset-env"
+        update-types: ["version-update:semver-major"]
     reviewers:
       - "GemmaLouise"
     assignees:
