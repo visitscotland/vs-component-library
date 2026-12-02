@@ -190,12 +190,13 @@ export default {
 </script>
 
 <style lang="scss">
-.vs-img{
+.vs-img {
     &.img-zoom-on-hover {
         transition: transform 0.3s ease-in-out;
     }
 
     &.low-res-img {
+        background-position: center;
         background-repeat: no-repeat;
         background-size: cover;
         display: block;
