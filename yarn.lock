@@ -7041,8 +7041,8 @@ __metadata:
   linkType: hard
 
 "bootstrap-vue-next@npm:^1.2.5":
-  version: 1.2.5
-  resolution: "bootstrap-vue-next@npm:1.2.5"
+  version: 1.3.0
+  resolution: "bootstrap-vue-next@npm:1.3.0"
   dependencies:
     "@floating-ui/core": "npm:^1.8.0"
     "@floating-ui/vue": "npm:^2.0.1"
@@ -7060,7 +7060,7 @@ __metadata:
       optional: true
     vue-router:
       optional: true
-  checksum: 10c0/362d11b0a58505ac4451fa7977e1154a94e72022c068c0154c5c26f2c586c3c240dbaffb8b587ac6e96fb85d2b12c301e7bbf90c94e0cb3af503abe711fe110f
+  checksum: 10c0/f34375c561bb6afb8c77324b481e23612b9d2f97a8d5896196835509d22d36303d1df6637afb39f2fb26960e1bfcbbcd8a109ff901577ccb0b6c4695cc990dac
   languageName: node
   linkType: hard
 
