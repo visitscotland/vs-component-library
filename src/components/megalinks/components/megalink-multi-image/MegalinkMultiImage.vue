@@ -1,6 +1,8 @@
 <template>
     <div class="vs-megalink-multi-image">
         <VsStretchedLinkCard
+            :cookies-loaded="cookiesLoaded"
+            :cookies-allowed="cookiesAllowed"
             :link="linkUrl"
             :type="linkType"
             class="vs-megalink-multi-image-card p-050"
@@ -57,6 +59,7 @@
 </template>
 
 <script>
+import consentProps from '@/utils/consent-props';
 import VsStretchedLinkCard from '@/components/stretched-link-card/StretchedLinkCard.vue';
 import VsStretchedLinkPanels from '@/components/stretched-link-card/components/StretchedLinkPanels.vue';
 import VsBody from '@/components/body/Body.vue';
@@ -82,6 +85,7 @@ export default {
         VsStretchedLinkPanels,
     },
     props: {
+        ...consentProps,
         /**
         * If the component should be the featured variant
         */

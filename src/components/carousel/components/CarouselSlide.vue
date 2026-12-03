@@ -9,6 +9,8 @@
     >
         <div class="vs-carousel-slide">
             <VsStretchedLinkCard
+                :cookies-loaded="cookiesLoaded"
+                :cookies-allowed="cookiesAllowed"
                 :link="linkUrl"
                 :type="linkType"
                 :img-src="imgSrc"
@@ -51,6 +53,7 @@
 </template>
 
 <script>
+import consentProps from '@/utils/consent-props';
 import VsStretchedLinkCard from '@/components/stretched-link-card/StretchedLinkCard.vue';
 import VsStretchedLinkPanels from '@/components/stretched-link-card/components/StretchedLinkPanels.vue';
 import { VsCol } from '@/components/grid';
@@ -74,6 +77,7 @@ export default {
     },
     inject: ['slideCols', 'visibleSlides'],
     props: {
+        ...consentProps,
         /**
         * The image to use in the component
         */

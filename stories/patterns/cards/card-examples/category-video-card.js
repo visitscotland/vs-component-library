@@ -1,7 +1,7 @@
 export default `
     <VsCard card-style="overlay">
         <template #vs-card-image>
-            <VsVideo
+            <VsVideo :cookies-loaded="true" :cookies-allowed="true"
                 ref="categoryVideo"
                 video-type="html5"
                 poster-image-src="fixtures/hero/images/lavendar-fields.jpg"

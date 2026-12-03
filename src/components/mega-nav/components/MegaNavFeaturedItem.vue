@@ -1,5 +1,7 @@
 <template>
     <VsStretchedLinkCard
+        :cookies-loaded="cookiesLoaded"
+        :cookies-allowed="cookiesAllowed"
         :link="link"
         type="internal"
         :img-src="imgUrl"
@@ -27,6 +29,7 @@
 </template>
 
 <script>
+import consentProps from '@/utils/consent-props';
 import VsStretchedLinkCard from '@/components/stretched-link-card/StretchedLinkCard.vue';
 
 /**
@@ -43,6 +46,7 @@ export default {
         VsStretchedLinkCard,
     },
     props: {
+        ...consentProps,
         /**
         * Link URL for the featured item
         */

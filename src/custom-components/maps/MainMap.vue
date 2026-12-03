@@ -153,11 +153,11 @@
 </template>
 
 <script setup>
+import consentProps from '@/utils/consent-props';
+
  
-/* eslint-disable vue/no-side-effects-in-computed-properties */
 import {
     computed,
-    onBeforeMount,
     onMounted,
     provide,
     ref,
@@ -179,9 +179,7 @@ import {
 import useGoogleMapStore from '@/stores/mainMap.store';
 import useMapCategoryStore from '@/stores/mapCategory.store';
 import getEnvValue from '@/utils/get-env-value';
-import cookieValues from '@/utils/required-cookies-data';
 import VsMapSidebar from './components/MapSidebar.vue';
-import cookieCheckerComposable from './composables/verifyCookiesComposable';
 import dataLayerComposable from './composables/dataLayerComposable';
 
 import useViewportController from './composables/useViewportController';
@@ -190,6 +188,7 @@ import useUpdateSearchParams from './composables/useUpdateSearchParams';
 const dataLayerHelper = dataLayerComposable();
 
 const props = defineProps({
+    ...consentProps,
     /**
      * Override for API Key, otherwise it'll be retrieved
      * from environment variables
@@ -369,8 +368,12 @@ const mapCategoryStore = useMapCategoryStore();
 
 const noResults = ref(undefined);
 
-let showError;
-const errType = ref(undefined);
+const showError = computed(() => !props.cookiesLoaded || !props.cookiesAllowed);
+const errType = ref('noCookie');
+let initialiseConsentedMap;
+watch(() => !showError.value, (allowed) => {
+    if (allowed) initialiseConsentedMap?.();
+});
 
 const SCOTLAND_BOUNDS = {
     north: 61.3,
@@ -412,23 +415,6 @@ const {
     updateSearchParams,
 } = useUpdateSearchParams();
 
-onBeforeMount(() => {
-    const cookieCheck = cookieCheckerComposable();
-    cookieCheck.requiredCookies.value = cookieValues.google_maps;
-
-    showError = computed(() => {
-        if (
-            (!cookieCheck.cookiesAllowed.value && cookieCheck.cookiesLoaded.value === true)
-            || !cookieCheck.cookiesLoaded.value
-        ) {
-            errType.value = 'noCookie';
-            return true;
-        }
-
-        return false;
-    });
-});
-
 onMounted(async() => {
     /**
      * Called on component created. Loads the json file located at this.categories which
@@ -457,27 +443,6 @@ onMounted(async() => {
             })
             .catch(() => {});
     }
-
-    // Only load Google Maps libraries if no error
-    if (showError.value === false) {
-        setOptions({
-            key: props.apiKey,
-            v: 'quarterly',
-            libraries: ['maps', 'places', 'marker', 'core', 'geometry'],
-            region: 'GB',
-            language: props.languageCode,
-        });
-
-        try {
-            await importLibrary('maps');
-            await importLibrary('places');
-            await importLibrary('marker');
-            await importLibrary('core');
-            await importLibrary('geometry');
-        } catch {
-            console.error('Google Maps Library load error');
-        }
-    };
 
     mapContainer = document.getElementById('vs-map');
     // searchContainer = document.getElementById('search-container');
@@ -714,10 +679,40 @@ onMounted(async() => {
     googleMapStore.searchesCount = 0;
     googleMapStore.filterUsesCount = 0;
 
-    // Init map if no error
-    if (showError.value === false) {
-        await initMap();
-    }
+    let initialising = false;
+    let initialised = false;
+    initialiseConsentedMap = async() => {
+        if (showError.value || initialising || initialised) return;
+        initialising = true;
+        try {
+            setOptions({
+                key: props.apiKey,
+                v: 'quarterly',
+                libraries: ['maps', 'places', 'marker', 'core', 'geometry'],
+                region: 'GB',
+                language: props.languageCode,
+            });
+
+            try {
+                await importLibrary('maps');
+                await importLibrary('places');
+                await importLibrary('marker');
+                await importLibrary('core');
+                await importLibrary('geometry');
+            } catch {
+                console.error('Google Maps Library load error');
+                return;
+            }
+
+            if (!showError.value) {
+                await initMap();
+                initialised = true;
+            }
+        } finally {
+            initialising = false;
+        }
+    };
+    await initialiseConsentedMap();
 });
 
 function shadeMapAreas(zoomedIn) {

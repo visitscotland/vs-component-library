@@ -128,7 +128,7 @@ const Template = (args) => ({
                             :stopLabel="stop.title"
                             :stopTitle="stop.subtitle"
                         >
-                            <VsImageWithCaption
+                            <VsImageWithCaption :cookies-loaded="args.cookiesLoaded ?? true" :cookies-allowed="args.cookiesAllowed ?? true"
                                 :altText="stop.image.altText"
                                 :image-src="stop.image.imageSrc"
                                 :toggleButtonText="args.imageToggleText"
@@ -275,6 +275,8 @@ sampleItinerary.days.map((day) => {
 });
 
 const base = {
+    cookiesLoaded: true,
+    cookiesAllowed: true,
     imageToggleText: 'Toggle caption',
     days: sampleItinerary.days,
     stops: mapStops,

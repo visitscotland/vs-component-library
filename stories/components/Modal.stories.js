@@ -42,7 +42,7 @@ const Template = (args) => ({
         <VsModal v-bind="args" :class="args.jsDisabled ? 'no-js' : ''">
             <VsRow>
                 <VsCol cols="12" v-if="args.isVideoModal">
-                    <VsVideo
+                    <VsVideo :cookies-loaded="args.cookiesLoaded ?? true" :cookies-allowed="args.cookiesAllowed ?? true"
                         :video-id="args.modalId"
                         video-title="Test Video"
                         class="mb-200"
@@ -96,6 +96,8 @@ const Template = (args) => ({
 });
 
 const base = {
+    cookiesLoaded: true,
+    cookiesAllowed: true,
     modalId: 'c05sg3G4oA4',
     modalAriaLabel: 'Video modal',
     closeBtnText: 'Close',
@@ -147,19 +149,9 @@ export const NoCookies = Template.bind({
 
 NoCookies.args = {
     ...base,
+    cookiesLoaded: true,
+    cookiesAllowed: false,
 };
-
-NoCookies.decorators = [
-    () => {
-        window.bypassCookiesRequired = false;
-
-        return {
-            template: `
-                <story/>
-            `,
-        };
-    },
-];
 
 NoCookies.play = async({ canvasElement }) => {
     const canvas = within(canvasElement);

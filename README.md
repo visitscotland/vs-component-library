@@ -37,6 +37,17 @@ If using Yarn, use the following command instead:
 yarn add @visitscotland/component-library
 ```
 
+## Cookie consent
+
+The consuming application owns cookie-manager loading, category policy, and consent state.
+Cookie-dependent components accept `cookiesLoaded` and `cookiesAllowed`; both default to
+`false`. Pass both as `true` to enable protected content. Composite components forward
+these props to their protected children. Ordinary images, links, and HTML5 videos do not
+require consent.
+
+Cookie preference buttons dispatch `vs:open-cookie-preferences` on `window`. Applications
+should listen for that event and open their own consent manager.
+
 ## Contribution
 Before contributing, please read our [contribution guidelines](CONTRIBUTING.md) and [code of conduct](CODE_OF_CONDUCT.md).
 

@@ -39,7 +39,7 @@ const Template = (args) => ({
                 v-bind="args"
             >
                 <template v-slot:image-slot>
-                    <VsImageWithCaption
+                    <VsImageWithCaption :cookies-loaded="args.cookiesLoaded ?? true" :cookies-allowed="args.cookiesAllowed ?? true"
                         :imageSrc="args.imageSrc"
                         :altText="args.imageAltText"
                         :toggleButtonText="args.imageToggleText"
@@ -104,6 +104,8 @@ const facilities = `
 `;
 
 const base = {
+    cookiesLoaded: true,
+    cookiesAllowed: true,
     index: '1',
     title: 'The Standing Stones of Stenness',
     subTitle: 'Orkney Islands',

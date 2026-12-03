@@ -35,7 +35,7 @@ const Template = (args) => ({
 
         <VsTourismInfo>
             <template v-slot:tourism-info-image-with-caption>
-                <VsImageWithCaption
+                <VsImageWithCaption :cookies-loaded="args.cookiesLoaded ?? true" :cookies-allowed="args.cookiesAllowed ?? true"
                     :imageSrc="args.imageSrc"
                     :altText="args.imageAltText"
                     :toggleButtonText="args.imageToggleText"
@@ -106,6 +106,8 @@ const Template = (args) => ({
 });
 
 const base = {
+    cookiesLoaded: true,
+    cookiesAllowed: true,
     imageSrc: './fixtures/icentre/icentre.jpg',
     imageAltText: 'Tourism Info',
     imageToggleText: 'Toggle caption',

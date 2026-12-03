@@ -19,7 +19,7 @@ const Template = (args) => ({
             :class="args.jsDisabled ? 'no-js' : ''"
         >
             <div style="text-align: center;">
-                <VsEmbedWrapper v-bind="args">
+                <VsEmbedWrapper :cookies-loaded="args.cookiesLoaded ?? true" :cookies-allowed="args.cookiesAllowed ?? true" v-bind="args">
                     <template v-if="args['embed-intro-copy']" v-slot:embed-intro-copy>
                         {{ args['embed-intro-copy'] }}
                     </template>
@@ -36,6 +36,8 @@ const Template = (args) => ({
 });
 
 const base = {
+    cookiesLoaded: true,
+    cookiesAllowed: true,
     jsDisabled: false,
     noCookiesRequired: true,
     'embed-intro-copy': 'Share your snaps with us by using #ScottishCastle or #VisitScotland   ',
@@ -58,19 +60,9 @@ export const NoCookies = Template.bind({
 NoCookies.args = {
     ...base,
     noCookiesRequired: false,
+    cookiesLoaded: true,
+    cookiesAllowed: false,
 };
-
-NoCookies.decorators = [
-    () => {
-        window.bypassCookiesRequired = false;
-
-        return {
-            template: `
-                <story/>
-            `,
-        };
-    },
-];
 
 export const ExtraContent = Template.bind({
 });
@@ -79,19 +71,9 @@ ExtraContent.args = {
     ...base,
     noCookiesRequired: false,
     extraContent: 'You can also see photos of this location on our <a href="#">Instagram page</a>.',
+    cookiesLoaded: true,
+    cookiesAllowed: false,
 };
-
-ExtraContent.decorators = [
-    () => {
-        window.bypassCookiesRequired = false;
-
-        return {
-            template: `
-                <story/>
-            `,
-        };
-    },
-];
 
 export const NoJavascript = Template.bind({
 });

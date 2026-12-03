@@ -27,7 +27,7 @@
                 >
                     <div
                         class="vs-embed-wrapper__container"
-                        v-if="cookiesAllowed || noCookiesRequired"
+                        v-if="(cookiesLoaded && cookiesAllowed) || noCookiesRequired"
                         key="embeddedContent"
                     >
                         <!--
@@ -56,7 +56,7 @@
                             </template>
 
                             <template
-                                v-if="!cookiesAllowed
+                                v-if="!(cookiesLoaded && cookiesAllowed)
                                     && cookiesLoaded === true"
                                 #button-text
                             >
@@ -79,15 +79,12 @@
 </template>
 
 <script>
+import consentProps from '@/utils/consent-props';
 import {
     VsContainer, VsRow, VsCol,
 } from '@/components/grid';
 import VsBody from '@/components/body/Body.vue';
 import VsWarning from '@/components/warning/Warning.vue';
-import verifyCookiesMixin from '../../mixins/verifyCookiesMixin';
-import requiredCookiesData from '../../utils/required-cookies-data';
-
-const cookieValues = requiredCookiesData.embed;
 
 /**
  * This component acts as a wrapper for an embedded javascript widget and provides
@@ -106,10 +103,8 @@ export default {
         VsBody,
         VsWarning,
     },
-    mixins: [
-        verifyCookiesMixin,
-    ],
     props: {
+        ...consentProps,
         /**
          * Set to true if the embedded code does not require a cookie check
          */
@@ -155,11 +150,6 @@ export default {
             default: '',
         },
     },
-    data() {
-        return {
-            requiredCookies: this.noCookiesRequired ? null : cookieValues,
-        };
-    },
     computed: {
         showError() {
             if (this.noCookiesRequired) {
@@ -189,21 +179,31 @@ export default {
             return text;
         },
     },
+    watch: {
+        cookiesLoaded: 'loadScript',
+        cookiesAllowed: 'loadScript',
+        noCookiesRequired: 'loadScript',
+        embeddedScript: 'loadScript',
+    },
     mounted() {
-        if (this.embeddedScript && this.noCookiesRequired) {
-            this.loadScript();
-        }
+        this.loadScript();
     },
     methods: {
-        loadScript() {
-            const script = document.createElement('script');
-            script.src = this.embeddedScript;
-            document.head.appendChild(script);
-        },
-        callbackOnUpdated() {
-            if (this.embeddedScript && this.cookiesLoaded && this.requiredCookiesAllowed) {
-                this.loadScript();
+        async loadScript() {
+            if (typeof document === 'undefined' || !this.embeddedScript
+                || !(this.noCookiesRequired || (this.cookiesLoaded && this.cookiesAllowed))) {
+                return;
             }
+
+            await this.$nextTick();
+            if (!(this.noCookiesRequired || (this.cookiesLoaded && this.cookiesAllowed))) return;
+
+            const url = new URL(this.embeddedScript, document.baseURI).href;
+            if (Array.from(document.scripts).some((script) => script.src === url)) return;
+
+            const script = document.createElement('script');
+            script.src = url;
+            document.head.appendChild(script);
         },
     },
 };

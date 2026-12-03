@@ -56,7 +56,7 @@
                     ref="videoShow"
                     :rounded="false"
                     @click="emitShowModal"
-                    v-if="videoId && videoLoaded && cookiesAllowed"
+                    v-if="videoId && videoLoaded && (cookiesLoaded && cookiesAllowed)"
                 >
                     <span
                         class="vs-stretched-link-card__video-btn-text"
@@ -179,6 +179,7 @@
 </template>
 
 <script>
+import consentProps from '@/utils/consent-props';
 import VsHeading from '@/components/heading/Heading.vue';
 import VsLink from '@/components/link/Link.vue';
 import VsImg from '@/components/img/Img.vue';
@@ -186,11 +187,6 @@ import VsButton from '@/components/button/Button.vue';
 import VsWarning from '@/components/warning/Warning.vue';
 import jsIsDisabled from '@/utils/js-is-disabled';
 import useVideoStore from '@/stores/video.store';
-
-import verifyCookiesMixin from '../../mixins/verifyCookiesMixin';
-import requiredCookiesData from '../../utils/required-cookies-data';
-
-const cookieValues = requiredCookiesData.youtube;
 
 /**
 * @deprecated ⚠️ Use new Card component instead. This component will be
@@ -210,9 +206,6 @@ export default {
         VsButton,
         VsWarning,
     },
-    mixins: [
-        verifyCookiesMixin,
-    ],
     inject: {
         noJsMessage: {
             default: null,
@@ -228,6 +221,7 @@ export default {
         },
     },
     props: {
+        ...consentProps,
         /**
         * The link that the component will use
         */
@@ -351,7 +345,6 @@ export default {
     data() {
         return {
             jsDisabled: true,
-            requiredCookies: cookieValues,
         };
     },
     computed: {
@@ -405,7 +398,7 @@ export default {
         warningClass() {
             let className = '';
 
-            if (this.videoId && (this.jsDisabled || !this.cookiesAllowed)) {
+            if (this.videoId && (this.jsDisabled || !(this.cookiesLoaded && this.cookiesAllowed))) {
                 className = 'vs-stretched-link-card__img-container--warning ';
 
                 if (this.errorType === 'full' && (this.cookiesLoaded || this.jsDisabled)) {
@@ -417,7 +410,7 @@ export default {
         },
         showCookieWarning() {
             if (this.videoId && !this.jsDisabled
-                && !this.cookiesAllowed
+                && !(this.cookiesLoaded && this.cookiesAllowed)
                 && this.cookiesLoaded) {
                 return true;
             }
@@ -483,7 +476,7 @@ export default {
     },
     methods: {
         emitShowModal() {
-            if (!this.videoId || !this.cookiesAllowed) {
+            if (!this.videoId || !(this.cookiesLoaded && this.cookiesAllowed)) {
                 return;
             }
 

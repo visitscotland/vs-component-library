@@ -5,6 +5,8 @@
         data-test="vs-megalink-link-list"
     >
         <VsStretchedLinkCard
+            :cookies-loaded="cookiesLoaded"
+            :cookies-allowed="cookiesAllowed"
             :link="linkUrl"
             :type="linkType"
             class="vs-megalink-link-list__wrapper"
@@ -62,6 +64,7 @@
 </template>
 
 <script>
+import consentProps from '@/utils/consent-props';
 import VsStretchedLinkCard from '@/components/stretched-link-card/StretchedLinkCard.vue';
 import VsStretchedLinkPanels from '@/components/stretched-link-card/components/StretchedLinkPanels.vue';
 import VsBody from '@/components/body/Body.vue';
@@ -86,6 +89,7 @@ export default {
         VsStretchedLinkPanels,
     },
     props: {
+        ...consentProps,
         /**
         * The source of the image used in the component
         */
