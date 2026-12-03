@@ -4528,15 +4528,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@storybook/addon-a11y@npm:10.6.7":
-  version: 10.6.7
-  resolution: "@storybook/addon-a11y@npm:10.6.7"
+"@storybook/addon-a11y@npm:10.6.9":
+  version: 10.6.9
+  resolution: "@storybook/addon-a11y@npm:10.6.9"
   dependencies:
     "@storybook/global": "npm:^5.0.0"
     axe-core: "npm:^4.2.0"
   peerDependencies:
-    storybook: ^10.6.7
-  checksum: 10c0/d9914d42a05db2c3cb6c59b03cfce7abeadca57907867769772075733d999e7595ac5234d4b47e49249ac51d6b3f7b065133522ad55c25504b4ad0bb643329ba
+    storybook: ^10.6.9
+  checksum: 10c0/00f85ba481a916938f2e7457ee8665e6b422076366c36b1c82a27a6ba424bcdddbc301f99ce3e68ba93b77278b68426ebe104afff214e7033822e9ab7664356a
   languageName: node
   linkType: hard
 
@@ -5412,7 +5412,7 @@ __metadata:
     "@rollup/plugin-replace": "npm:^6.0.2"
     "@semantic-release/exec": "npm:^7.1.0"
     "@semantic-release/npm": "npm:^13.1.5"
-    "@storybook/addon-a11y": "npm:10.6.7"
+    "@storybook/addon-a11y": "npm:10.6.9"
     "@storybook/addon-docs": "npm:10.6.8"
     "@storybook/addon-links": "npm:10.6.8"
     "@storybook/vue3-vite": "npm:10.6.8"
