@@ -87,8 +87,10 @@ const Template = (args) => ({
                 v-if="args['vs-intro-hero']"
                 v-slot:vs-intro-hero
             >
-                <VsImageWithCaption :cookies-loaded="args.cookiesLoaded ?? true" :cookies-allowed="args.cookiesAllowed ?? true"
+                <VsImageWithCaption
                     v-bind="args['vs-intro-hero']"
+                    :cookies-loaded="args.cookiesLoaded"
+                    :cookies-allowed="args.cookiesAllowed"
                 >
                     <template 
                         v-if="args['vs-intro-hero'].videoTitle"

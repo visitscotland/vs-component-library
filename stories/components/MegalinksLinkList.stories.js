@@ -73,6 +73,8 @@ const Template = (args) => ({
             >
                 <vs-megalink-link-list
                     v-bind="link"
+                    :cookies-loaded="args.cookiesLoaded"
+                    :cookies-allowed="args.cookiesAllowed"
                     :theme="args.theme"
                     :businessSupport="args.businessSupportHub"
                     :isHomePage="args.isHomePage"
