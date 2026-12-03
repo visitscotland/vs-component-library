@@ -38,7 +38,7 @@ const Template = (args) => ({
             See the <a href="https://visitscotland.atlassian.net/wiki/spaces/DE/pages/941981697/Video+caption+deprecated">Video caption migration docs.</a> 
         </div>
 
-        <VsVideoCaption v-bind="args">
+        <VsVideoCaption :cookies-loaded="args.cookiesLoaded ?? true" :cookies-allowed="args.cookiesAllowed ?? true" v-bind="args">
             <template v-if="${'video-title' in args}" v-slot:video-title>${args['video-title']}</template>
         </VsVideoCaption>
 
@@ -49,7 +49,7 @@ const Template = (args) => ({
         >
             <VsRow>
                 <VsCol cols="12">
-                    <VsVideo
+                    <VsVideo :cookies-loaded="args.cookiesLoaded ?? true" :cookies-allowed="args.cookiesAllowed ?? true"
                         v-bind="args"
                         class="mb-200"
                     >
@@ -61,6 +61,8 @@ const Template = (args) => ({
 });
 
 const base = {
+    cookiesLoaded: true,
+    cookiesAllowed: true,
     videoId: 'h9bQwcndGfo',
     withToggleBtn: true,
     videoBtnText: 'Play Video',

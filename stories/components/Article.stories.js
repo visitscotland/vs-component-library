@@ -67,7 +67,7 @@ const Template = (args) => ({
                     v-if="args['vs-article-img']"
                     v-slot:vs-article-img
                 >
-                    <VsImageWithCaption
+                    <VsImageWithCaption :cookies-loaded="args.cookiesLoaded ?? true" :cookies-allowed="args.cookiesAllowed ?? true"
                         :alt-text="args['vs-article-img'].alt"
                         :image-src="args['vs-article-img'].src"
                     >
@@ -84,14 +84,14 @@ const Template = (args) => ({
                     v-if="args['vs-article-video']"
                     v-slot:vs-article-img
                 >
-                    <VsVideo 
+                    <VsVideo :cookies-loaded="args.cookiesLoaded ?? true" :cookies-allowed="args.cookiesAllowed ?? true"
                         :video-id="args['vs-article-video'].videoId"
                         error-message="Sorry, something's gone wrong. Please try again later"
                         no-js-message="You need Javascript enabled to see this video"
                         no-cookies-message="You need cookies enabled to see this video"
                         cookie-btn-text="Manage cookies"
                     ></VsVideo>
-                    <VsVideoCaption 
+                    <VsVideoCaption :cookies-loaded="args.cookiesLoaded ?? true" :cookies-allowed="args.cookiesAllowed ?? true"
                         :videoId="args['vs-article-video'].videoId"
                     >
                         <template v-slot:video-title>
@@ -120,7 +120,7 @@ const Template = (args) => ({
                                 v-if="args.sidebarImg"
                                 v-slot:vs-article-sidebar-img
                             >
-                                <VsImageWithCaption
+                                <VsImageWithCaption :cookies-loaded="args.cookiesLoaded ?? true" :cookies-allowed="args.cookiesAllowed ?? true"
                                     v-if="!args['sidebarImg'].isVideo"
                                     :alt-text="args['sidebarImg'].alt"
                                     :image-src="args['sidebarImg'].imageSrc"
@@ -133,7 +133,7 @@ const Template = (args) => ({
                                     </template>
                                 </VsImageWithCaption>
 
-                                <VsImageWithCaption
+                                <VsImageWithCaption :cookies-loaded="args.cookiesLoaded ?? true" :cookies-allowed="args.cookiesAllowed ?? true"
                                     v-if="args['sidebarImg'].isVideo"
                                     :alt-text="args['sidebarImg'].alt"
                                     :image-src="args['sidebarImg'].imageSrc"
@@ -191,7 +191,7 @@ const Template = (args) => ({
             >
                 <VsRow>
                     <VsCol cols="12">
-                        <VsVideo
+                        <VsVideo :cookies-loaded="args.cookiesLoaded ?? true" :cookies-allowed="args.cookiesAllowed ?? true"
                             video-id="c05sg3G4oA4"
                             video-title="Test Video"
                             class="mb-200"
@@ -208,6 +208,8 @@ const Template = (args) => ({
 });
 
 const base = {
+    cookiesLoaded: true,
+    cookiesAllowed: true,
     title: 'Experiencing Ben Nevis',
     'vs-article-intro': 'Scotland\'s landscape is scattered with Munros and mist-shrouded hills...',
     sidebarAlign: 'left',
@@ -319,19 +321,9 @@ NoCookies.args = {
     ...base,
     ...CoverVideo.args,
     ...SidebarVideo.args,
+    cookiesLoaded: true,
+    cookiesAllowed: false,
 };
-
-NoCookies.decorators = [
-    () => {
-        window.bypassCookiesRequired = false;
-
-        return {
-            template: `
-                <story/>
-            `,
-        };
-    },
-];
 
 export const NoJavascript = Template.bind();
 NoJavascript.args = {

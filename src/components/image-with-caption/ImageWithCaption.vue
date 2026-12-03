@@ -42,6 +42,8 @@
                 v-if="isVideo"
             >
                 <VsVideoCaption
+                    :cookies-loaded="cookiesLoaded"
+                    :cookies-allowed="cookiesAllowed"
                     :video-btn-text="playButtonText"
                     :with-toggle-btn="showToggle"
                     @toggle-action="toggleCaption"
@@ -70,15 +72,11 @@
 </template>
 
 <script>
+import consentProps from '@/utils/consent-props';
 
 import VsImg from '@/components/img/Img.vue';
 import VsToggleButton from '@/components/toggle-button/ToggleButton.vue';
 import VsVideoCaption from '@/components/video-caption/VideoCaption.vue';
-
-import verifyCookiesMixin from '../../mixins/verifyCookiesMixin';
-import requiredCookiesData from '../../utils/required-cookies-data';
-
-const cookieValues = requiredCookiesData.youtube;
 
 /**
  * @deprecated Use new Media with caption pattern instead. This component will be removed in a 
@@ -97,9 +95,6 @@ export default {
         VsToggleButton,
         VsVideoCaption,
     },
-    mixins: [
-        verifyCookiesMixin,
-    ],
     provide() {
         return {
             noJsMessage: this.noJsMessage,
@@ -109,6 +104,7 @@ export default {
         };
     },
     props: {
+        ...consentProps,
         /**
          * The image alt text for screen readers
          */
@@ -238,7 +234,6 @@ export default {
         return {
             showCaption: false,
             uniqueCaptionId: '',
-            requiredCookies: cookieValues,
         };
     },
     computed: {
@@ -250,7 +245,7 @@ export default {
             return {
                 'vs-image-with-caption--closed-default': this.closedDefaultCaption,
                 'vs-image-with-caption--hero': this.isHeroImage,
-                'vs-image-with-caption--show-caption': !this.cookiesAllowed && this.cookiesLoaded,
+                'vs-image-with-caption--show-caption': !(this.cookiesLoaded && this.cookiesAllowed) && this.cookiesLoaded,
                 'vs-image-with-caption--video': this.isVideo,
                 'vs-image-with-caption--svg': this.isSvg,
             };

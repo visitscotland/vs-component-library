@@ -87,7 +87,7 @@ const Template = (args) => ({
                 v-if="args['vs-intro-hero']"
                 v-slot:vs-intro-hero
             >
-                <VsImageWithCaption
+                <VsImageWithCaption :cookies-loaded="args.cookiesLoaded ?? true" :cookies-allowed="args.cookiesAllowed ?? true"
                     v-bind="args['vs-intro-hero']"
                 >
                     <template 
@@ -242,7 +242,7 @@ const Template = (args) => ({
         >
             <VsRow>
                 <VsCol cols="12">
-                    <VsVideo
+                    <VsVideo :cookies-loaded="args.cookiesLoaded ?? true" :cookies-allowed="args.cookiesAllowed ?? true"
                         video-id="c05sg3G4oA4"
                         video-title="Test Video"
                         class="mb-200"
@@ -259,6 +259,8 @@ const Template = (args) => ({
 });
 
 const base = {
+    cookiesLoaded: true,
+    cookiesAllowed: true,
     background: 'light',
     heroIntro: false,
     isItinerary: false,
@@ -331,19 +333,9 @@ export const NoCookies = Template.bind({
 NoCookies.args = {
     ...base,
     ...WithHeroVideo.args,
+    cookiesLoaded: true,
+    cookiesAllowed: false,
 };
-
-NoCookies.decorators = [
-    () => {
-        window.bypassCookiesRequired = false;
-
-        return {
-            template: `
-                <story/>
-            `,
-        };
-    },
-];
 
 export const NoJavascript = Template.bind();
 NoJavascript.args = {

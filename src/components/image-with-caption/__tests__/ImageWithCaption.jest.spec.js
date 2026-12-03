@@ -5,7 +5,6 @@ import axe from '@/../test/unit/helpers/axe-helper';
 import { setActivePinia, createPinia } from 'pinia';
 import VsImageWithCaption from '../ImageWithCaption.vue';
 
-jest.mock('@/mixins/verifyCookiesMixin.js');
 
 config.global.renderStubDefaultSlot = true;
 
@@ -20,7 +19,6 @@ const youtubeId = '123456';
 
 jest.mock('@/utils/svg-context');
 jest.mock('@/stores/video.store.ts');
-jest.mock('@/utils/required-cookies-data');
 
 function mountOptions(propsData) {
     return {
@@ -33,6 +31,8 @@ function mountOptions(propsData) {
             default: defaultSlotText,
         },
         propsData: {
+            cookiesLoaded: true,
+            cookiesAllowed: true,
             ...propsData,
             imageSrc: imageSrcValue,
             isVideo: true,
@@ -111,6 +111,8 @@ describe('VsImageWithCaption', () => {
         it('should add a Video Caption component if `isVideo` is true', async() => {
             const wrapper = factoryShallowMount({
                 propsData: {
+                    cookiesLoaded: true,
+                    cookiesAllowed: true,
                     isVideo: true,
                 },
             });
