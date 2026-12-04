@@ -1,3 +1,11 @@
+## [5.87.2](https://github.com/visitscotland/vs-component-library/compare/v5.87.1...v5.87.2) (2026-12-03)
+
+
+### Bug Fixes
+
+* **automation:** correct target name in test ([30524a0](https://github.com/visitscotland/vs-component-library/commit/30524a0036e63b05a4d63d30d1235cab18827ba8))
+* **automation:** update dependabot action for 2nd dec gh policy update ([841bf8b](https://github.com/visitscotland/vs-component-library/commit/841bf8b48e128f313bc91fec30d9a91c35e2079d))
+
 ## [5.87.1](https://github.com/visitscotland/vs-component-library/compare/v5.87.0...v5.87.1) (2026-12-01)
 
 
