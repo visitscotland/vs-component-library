@@ -12,6 +12,7 @@
         :srcset="computedSrcSet"
         :low-res-image="resolvedLowResImage"
         :sizes="resolvedSizes"
+        @load="imageLoaded = true"
     >
         <!-- @slot Default slot for image content -->
         <slot />
@@ -101,6 +102,11 @@ export default {
             default: true,
         },
     },
+    data() {
+        return {
+            imageLoaded: false,
+        };
+    },
     computed: {
         /**
          * Resolve the low-quality placeholder image.
@@ -134,9 +140,14 @@ export default {
         /**
          * Apply the LQIP background while the image loads.
          * Skipped for SVGs and generic placeholders.
+         * This is removed once the image has loaded.
          */
         imgStyle() {
-            if (this.useGenericLqip || this.isSvg || !this.resolvedLowResImage) {
+            if (this.useGenericLqip
+                || this.isSvg
+                || !this.resolvedLowResImage
+                || this.imageLoaded
+            ) {
                 return null;
             }
 
@@ -196,13 +207,12 @@ export default {
     }
 
     &.low-res-img {
-        background-position: center;
         background-repeat: no-repeat;
         background-size: cover;
         display: block;
 
         &.generic-lqip {
-            background-image: url('@/assets/images/placeholders/generic-lqip.jpg'),
+            background-image: url('@/assets/images/placeholders/generic-lqip.jpg');
         }
     }
 }
