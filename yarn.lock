@@ -5424,7 +5424,7 @@ __metadata:
     semver: "npm:7.8.6"
     standard-version: "npm:^9.5.0"
     storybook: "npm:10.6.9"
-    storybook-addon-tag-badges: "npm:^3.1.0"
+    storybook-addon-tag-badges: "npm:^4.1.0"
     swiper: "npm:^14.0.1"
     theo: "npm:^8.1.5"
     ts-jest: "npm:^29.4.11"
@@ -17043,14 +17043,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"storybook-addon-tag-badges@npm:^3.1.0":
-  version: 3.1.0
-  resolution: "storybook-addon-tag-badges@npm:3.1.0"
+"storybook-addon-tag-badges@npm:^4.1.0":
+  version: 4.1.0
+  resolution: "storybook-addon-tag-badges@npm:4.1.0"
   dependencies:
     memoizerific: "npm:^1.11.3"
   peerDependencies:
-    storybook: ^10.0.0
-  checksum: 10c0/29c1aea1a9f03ec749815862c147ee43d56374bbc153c5b2188b3ec98922b1a02de605ad1d8d048e013eef496672e88130a2f3b882ab314cdf3c53f18dfe0a36
+    storybook: ^11.0.0-beta.3
+  checksum: 10c0/acedf12554a1e37f9dcd67ddfe6625cfa5b01c0b90ad9d72f342d8e02692426415361a4df464799d3638c14eb4dd8f502ae10b82c195d64d80167680f888c957
   languageName: node
   linkType: hard
 
