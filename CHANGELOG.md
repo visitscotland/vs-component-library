@@ -1,3 +1,15 @@
+# [5.88.0](https://github.com/visitscotland/vs-component-library/compare/v5.87.2...v5.88.0) (2026-12-08)
+
+
+### Bug Fixes
+
+* **image:** centre background image to align with the foreground image ([8d889b6](https://github.com/visitscotland/vs-component-library/commit/8d889b6af039124805ef1557cbf8f9d7ced164b9))
+
+
+### Features
+
+* **image:** remove background-image once the image has loaded ([bc54f59](https://github.com/visitscotland/vs-component-library/commit/bc54f59b017abc667c0c3042a58236ae71a33cff))
+
 ## [5.87.2](https://github.com/visitscotland/vs-component-library/compare/v5.87.1...v5.87.2) (2026-12-03)
 
 
