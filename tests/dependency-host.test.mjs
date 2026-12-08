@@ -11,7 +11,7 @@ import YAML from 'yaml';
 import { planGroups, proposalFor } from '../ci/dependency-plan.mjs';
 import { prepareHost, reviewCheck } from '../ci/dependency-host.mjs';
 import { preparePublication } from '../ci/dependency-publication.mjs';
-import { candidateManifest, main as candidateMain } from '../ci/dependency-candidate.mjs';
+import { candidateManifest, installCandidate, main as candidateMain } from '../ci/dependency-candidate.mjs';
 
 function inputFixture() {
     const path = {
@@ -365,6 +365,75 @@ test('overlapping selectors are deferred without reordering or changing installe
         effectiveVersions: ['2.0.1'],
     });
     assert.equal(planGroups(input).groups.length, 0);
+});
+
+test('planner supersedes a broad tar pin atomically with a disclosed prepared security override', () => {
+    const input = inputFixture();
+    const constraints = ['^7.5.1', '^7.5.4', '^7.5.7', '^7.5.19', '^7.5.22', '^7.4.3'];
+    input.manifest.resolutions = { tar: '^7.5.13' };
+    input.pins = [{ name: 'tar', selector: 'tar' }];
+    input.paths = constraints.map((constraint, index) => ({
+        ...input.paths[0],
+        name: `parent-${index}`,
+        requestedName: 'tar',
+        targetName: 'tar',
+        constraint,
+        declaredRange: `npm:${constraint}`,
+        effectiveVersions: ['7.5.22'],
+    }));
+    input.pins[0].parents = input.paths;
+    input.releases = { tar: [{ ...input.releases.thing[0], version: '8.0.2', applicableFromVersions: ['7.5.22'] }] };
+    Object.assign(input.triage.packages[0], { name: 'tar', affectedVersions: ['7.5.22'], parents: input.paths });
+    const plan = planGroups(input);
+    assert.equal(plan.groups.length, 1);
+    const proposal = proposalFor(plan, plan.groups);
+    assert.equal(proposal.changes.length, 1);
+    const edit = proposal.changes[0];
+    assert.equal(edit.name, 'tar');
+    assert.equal(edit.value, '8.0.2');
+    assert.equal(edit.compatibility, 'parent-constraint-override');
+    assert.match(edit.reason, /supersedes existing pin tar \(\^7\.5\.13\) with 8\.0\.2/);
+    assert.deepEqual(candidateManifest(input, proposal, input.manifest).resolutions, { tar: '8.0.2' });
+    assert.deepEqual(input.manifest.resolutions, { tar: '^7.5.13' });
+    assert.deepEqual(proposalFor(plan, []).changes, []);
+    const root = mkdtempSync(join(tmpdir(), 'superseded-pin-'));
+    try {
+        mkdirSync(join(root, 'triage-results/candidate'), { recursive: true });
+        writeFileSync(join(root, 'triage-results/proposal.json'), JSON.stringify(proposal));
+        const manifest = JSON.stringify(input.manifest);
+        writeFileSync(join(root, 'package.json'), JSON.stringify(candidateManifest(input, proposal, input.manifest)));
+        writeFileSync(join(root, 'yarn.lock'), 'candidate lock');
+        const result = installCandidate(root, { attempts: 0, hashes: [], manifest, lock: 'baseline lock' },
+            () => ({ status: 0 }), () => { throw new Error('Pin did not take effect'); });
+        assert.equal(result.rolledBack, true);
+        assert.equal(readFileSync(join(root, 'package.json'), 'utf8'), manifest);
+        assert.equal(readFileSync(join(root, 'yarn.lock'), 'utf8'), 'baseline lock');
+    } finally {
+        rmSync(root, { recursive: true, force: true });
+    }
+    edit.compatibility = 'within-parent-constraints';
+    assert.throws(() => candidateManifest(input, proposal, input.manifest), /parent constraint/);
+});
+
+test('security pin reuse defers mixed safe, newer, unsupported and unverified paths', () => {
+    for (const extra of [
+        { effectiveVersions: ['1.0.1'] },
+        { effectiveVersions: ['3.0.0'] },
+        { effectiveVersions: ['1.0.3'] },
+        { pathVerified: false },
+        { constraint: 'unknown' },
+        { effectiveVersions: [] },
+    ]) {
+        const input = inputFixture();
+        input.manifest.resolutions = { thing: '1.0.0' };
+        input.pins = [{ name: 'thing', selector: 'thing' }];
+        input.releases.thing[0].version = '2.0.0';
+        // The 1.0.3 path is affected but lacks evidence for this candidate.
+        input.triage.packages[0].affectedVersions.push('1.0.3');
+        input.paths.push({ ...input.paths[0], name: 'other', ...extra });
+        assert.equal(planGroups(input).groups.length, 0, JSON.stringify(extra));
+        assert.deepEqual(input.manifest.resolutions, { thing: '1.0.0' });
+    }
 });
 
 test('host drops an attributed failed group and retains the independent verified fix', () => {
