@@ -46,13 +46,25 @@ export function planGroups(input) {
                     caveats.add('parent-constraint-override');
                 }
             } else {
-                // Reuse a matching existing selector only when it cannot affect a safe/newer branch.
-                selector = input.pins.find((pin) => pin.name === p.name && matchingPaths(pin.selector, [path])?.length
-                    && matchingPaths(pin.selector, input.paths).every((q) => q.pathVerified
-                        && semver.validRange(q.constraint) && semver.satisfies(child.version, q.constraint)
-                        && q.effectiveVersions.every((v) => p.affectedVersions.includes(v))))?.selector
-                    || `${p.name}@${path.declaredRange}`;
+                selector = `${p.name}@${path.declaredRange}`;
                 caveats.add('within-parent-constraints');
+            }
+            // Supersede an existing pin in place only when its entire scope is an
+            // evidenced forward fix. Mixed safe/newer branches still need manual
+            // reconciliation; never rely on inserting or reordering overlaps.
+            const reused = value === child.version && input.pins.find((pin) => pin.name === p.name
+                && Object.hasOwn(input.manifest.resolutions || {
+                }, pin.selector)
+                && matchingPaths(pin.selector, [path])?.length
+                && matchingPaths(pin.selector, input.paths).every((q) => q.pathVerified
+                    && semver.validRange(q.constraint) && q.effectiveVersions.length
+                    && q.effectiveVersions.every((v) => p.affectedVersions.includes(v)
+                        && child.applicableFromVersions.includes(v) && semver.gte(child.version, v))));
+            if (reused) {
+                selector = reused.selector;
+                if (matchingPaths(selector, input.paths).some((q) => !semver.satisfies(child.version, q.constraint))) {
+                    caveats.add('parent-constraint-override');
+                }
             }
             const key = `resolutions:${selector}`;
             if (edits.has(key) && edits.get(key).value !== value) {
@@ -63,6 +75,7 @@ export function planGroups(input) {
                 name: selector,
                 value,
                 reason: `Prepared fix for ${p.name}; affected versions: ${versions.join(', ')}`
+                    + (reused ? `; supersedes existing pin ${selector} (${input.manifest.resolutions[selector]}) with ${value}` : '')
                     + (value === child.version && !semver.satisfies(child.version, path.constraint)
                         ? `; overrides ${path.name}@${path.version} requirement ${path.constraint}` : ''),
                 compatibility: [...caveats].join('; '),

@@ -18,10 +18,13 @@ ci/dependency-host.mjs prepare runs BEFORE Copilot:
 2. Generate structured package decisions and at most three evidenced candidate groups.
    Prefer groups addressing more alerts and lower-complexity fixes. Use vulnerable
    descriptor selectors; allow a prepared parent upgrade only when its own parent
-   constraints are satisfied. Defer incompatible child overrides for manual review.
+   constraints are satisfied. Disclose prepared child security overrides for host validation.
    Include supported lagging-pin refreshes. Reject conflicting overlapping selectors
-   before installation; reuse an existing selector only when every matching path
-   accepts the target. Do not reorder existing resolutions to alter Yarn precedence.
+   before installation. Supersede an existing pin in place when every matching path
+   is verified, affected, and covered by the same prepared forward fix, including
+   disclosed parent-constraint overrides. Record the previous pin and replacement.
+   Defer mixed safe/newer branches or cases requiring selector splitting. Do not
+   reorder existing resolutions to alter Yarn precedence.
 3. Validate every edit before changing files. Return all rejected selectors with
    their package, matched/affected versions and prepared candidates. Every failed
    command is persisted in candidate/history.json; validation calls and installs
