@@ -1,3 +1,11 @@
+# [5.90.0](https://github.com/visitscotland/vs-component-library/compare/v5.89.0...v5.90.0) (2026-12-08)
+
+
+### Features
+
+* **automation:** allow pins to be updated ([84c20d1](https://github.com/visitscotland/vs-component-library/commit/84c20d1b12526b2d3db123691132a8af3f6e735e))
+* **lint:** fixes ([6b9dbe5](https://github.com/visitscotland/vs-component-library/commit/6b9dbe54e07de756f06a6698fc6b690478d85dcb))
+
 # [5.89.0](https://github.com/visitscotland/vs-component-library/compare/v5.88.0...v5.89.0) (2026-12-08)
 
 
