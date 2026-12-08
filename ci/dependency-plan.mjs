@@ -53,7 +53,8 @@ export function planGroups(input) {
             // evidenced forward fix. Mixed safe/newer branches still need manual
             // reconciliation; never rely on inserting or reordering overlaps.
             const reused = value === child.version && input.pins.find((pin) => pin.name === p.name
-                && Object.hasOwn(input.manifest.resolutions || {}, pin.selector)
+                && Object.hasOwn(input.manifest.resolutions || {
+                }, pin.selector)
                 && matchingPaths(pin.selector, [path])?.length
                 && matchingPaths(pin.selector, input.paths).every((q) => q.pathVerified
                     && semver.validRange(q.constraint) && q.effectiveVersions.length
