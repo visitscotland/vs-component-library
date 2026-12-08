@@ -4579,15 +4579,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@storybook/builder-vite@npm:10.6.8":
-  version: 10.6.8
-  resolution: "@storybook/builder-vite@npm:10.6.8"
+"@storybook/builder-vite@npm:10.6.10":
+  version: 10.6.10
+  resolution: "@storybook/builder-vite@npm:10.6.10"
   dependencies:
     ts-dedent: "npm:^2.0.0"
   peerDependencies:
-    storybook: ^10.6.8
+    storybook: ^10.6.10
     vite: ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
-  checksum: 10c0/4e94d0af8de6832da209861e1d627be9798f7a33f93058dd2d153913d2eef841f8588f41898c30e6e7c120c327e2362b0cbb773e4a4b2b086d9a956014ee5a3d
+  checksum: 10c0/b7970008709ce554901264e659d41d5822298f1363aff1e88ec3f97a8155c1c378654628a10b7f6f136ec3f78babcbc6149f88db5b98d59a162c1d3deb901fec
   languageName: node
   linkType: hard
 
@@ -4625,27 +4625,27 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@storybook/vue3-vite@npm:10.6.8":
-  version: 10.6.8
-  resolution: "@storybook/vue3-vite@npm:10.6.8"
+"@storybook/vue3-vite@npm:10.6.10":
+  version: 10.6.10
+  resolution: "@storybook/vue3-vite@npm:10.6.10"
   dependencies:
-    "@storybook/builder-vite": "npm:10.6.8"
-    "@storybook/vue3": "npm:10.6.8"
+    "@storybook/builder-vite": "npm:10.6.10"
+    "@storybook/vue3": "npm:10.6.10"
     magic-string: "npm:^1.1.0"
   peerDependencies:
-    storybook: ^10.6.8
+    storybook: ^10.6.10
     typescript: ">= 4.9.x"
     vite: ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
   peerDependenciesMeta:
     typescript:
       optional: true
-  checksum: 10c0/2b96fe045ecd2c0aa53bb9898829ee3b2105aca0a6ad082b3de5740c07d3f86f166cedc028c4214604663105417e1219cae22f7299d65e4b5bfc8b02ba543874
+  checksum: 10c0/df11d2f01676b0a279abc4e1a379be33f697b9db7afe831926ced0bd23e3e3d2c1cfbd6e79d2e2644c8c880cf8d026615a85d4d8d0c881d150ff639c2756359e
   languageName: node
   linkType: hard
 
-"@storybook/vue3@npm:10.6.8":
-  version: 10.6.8
-  resolution: "@storybook/vue3@npm:10.6.8"
+"@storybook/vue3@npm:10.6.10":
+  version: 10.6.10
+  resolution: "@storybook/vue3@npm:10.6.10"
   dependencies:
     "@storybook/global": "npm:^5.0.0"
     "@vue/compiler-dom": "npm:^3.2.47"
@@ -4655,13 +4655,13 @@ __metadata:
     vue-component-type-helpers: "npm:^3.2.9"
     vue-docgen-api: "npm:^4.75.1"
   peerDependencies:
-    storybook: ^10.6.8
+    storybook: ^10.6.10
     typescript: ">= 4.9.x"
     vue: ^3.0.0
   peerDependenciesMeta:
     typescript:
       optional: true
-  checksum: 10c0/291ab91ac3e3837f7717181235e82cd7e38f2c24b5c23abd0493c8ec7b73e7650bda9f47572cadebc71f4f432a4427dcf608f0d6cf103489fb57b16730ad6e69
+  checksum: 10c0/ea3d6351cb184a2ce114d59d6f276a017321b3bc65fe68f6afe32abbe758601840291f32b16716ebe2b8f04768d6ba563698d36d9956d4710a5d208cdd5c902e
   languageName: node
   linkType: hard
 
@@ -5415,7 +5415,7 @@ __metadata:
     "@storybook/addon-a11y": "npm:10.6.9"
     "@storybook/addon-docs": "npm:10.6.8"
     "@storybook/addon-links": "npm:10.6.9"
-    "@storybook/vue3-vite": "npm:10.6.8"
+    "@storybook/vue3-vite": "npm:10.6.10"
     "@types/google.maps": "npm:^3.64.0"
     "@types/node": "npm:^26.0.1"
     "@types/react": "npm:^19.2.16"
