@@ -1,3 +1,10 @@
+# [5.89.0](https://github.com/visitscotland/vs-component-library/compare/v5.88.0...v5.89.0) (2026-12-08)
+
+
+### Features
+
+* **automation:** loosen restrictions on parent version compatibility ([955dd26](https://github.com/visitscotland/vs-component-library/commit/955dd26a468c84e519b08450d9bb9262b856429e))
+
 # [5.88.0](https://github.com/visitscotland/vs-component-library/compare/v5.87.2...v5.88.0) (2026-12-08)
 
 
