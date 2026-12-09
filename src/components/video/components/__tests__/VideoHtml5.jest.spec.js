@@ -71,12 +71,26 @@ describe('VsVideoHtml5', () => {
             expect(wrapper.find('source').attributes('src')).toBe(src);
         });
 
-        it('passes posterImageSrc to the video element', () => {
+        it('requests the largest resizer size for the video poster', () => {
             const wrapper = factoryShallowMount({
                 posterImageSrc: 'poster.jpg',
             });
 
-            expect(wrapper.find('video').attributes('poster')).toBe('poster.jpg');
+            expect(wrapper.find('video').attributes('poster')).toBe('poster.jpg?size=lg');
+        });
+
+        it('preserves existing poster query parameters', () => {
+            const wrapper = factoryShallowMount({
+                posterImageSrc: 'poster.jpg?foo=bar',
+            });
+
+            expect(wrapper.find('video').attributes('poster')).toBe('poster.jpg?foo=bar&size=lg');
+        });
+
+        it('keeps an absent poster empty', () => {
+            const wrapper = factoryShallowMount();
+
+            expect(wrapper.find('video').attributes('poster')).toBe('');
         });
 
         it('should set preload to none when lazyLoad is true', () => {

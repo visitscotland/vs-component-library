@@ -9,18 +9,18 @@ const srcSetMixin = {
         },
     },
     methods: {
-        specificImgSize(size) {
-            if (!this.src) {
+        specificImgSize(size, src = this.src) {
+            if (!src) {
                 return '';
             }
 
             let connector = '?';
 
-            if (this.src.includes('?')) {
+            if (src.includes('?')) {
                 connector = '&';
             }
 
-            return `${this.src}${connector}size=${size}`;
+            return `${src}${connector}size=${size}`;
         },
     },
 };
