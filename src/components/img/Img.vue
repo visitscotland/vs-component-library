@@ -128,6 +128,8 @@ export default {
         },
         /**
          * Generate the sizes attribute for responsive raster images.
+         * Lazy-loaded images use their rendered width where supported,
+         * with the calculated grid sizes as a fallback.
          * Omitted for SVGs.
          */
         resolvedSizes() {
@@ -135,7 +137,7 @@ export default {
                 return null;
             }
 
-            return this.computedSizes;
+            return this.useLazyLoading ? `auto, ${this.computedSizes}` : this.computedSizes;
         },
         /**
          * Apply the LQIP background while the image loads.

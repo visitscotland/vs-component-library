@@ -154,7 +154,8 @@ describe('VsImg', () => {
         it('should construct a full width `sizes` attribute if no grid properties are provided', () => {
             const wrapper = factoryMount();
 
-            expect(wrapper.attributes('sizes')).toBe('100vw');
+            expect(wrapper.attributes('loading')).toBe('lazy');
+            expect(wrapper.attributes('sizes')).toBe('auto, 100vw');
         });
 
         it('should construct a responsive `sizes` attribute if grid properties are provided', () => {
@@ -168,7 +169,33 @@ describe('VsImg', () => {
                 },
             );
 
-            expect(wrapper.attributes('sizes')).toBe('(min-width: 992px) 25vw, (min-width: 769px) 50vw, 100vw');
+            expect(wrapper.attributes('sizes')).toBe('auto, (min-width: 992px) 25vw, (min-width: 769px) 50vw, 100vw');
+        });
+
+        it('uses only the calculated sizes for eager images and updates when loading changes', async() => {
+            const wrapper = factoryMount({
+                useLazyLoading: false, 
+            }, {
+                cols: 6, 
+            });
+
+            expect(wrapper.attributes('loading')).toBe('eager');
+            expect(wrapper.attributes('sizes')).toBe('50vw');
+
+            await wrapper.setProps({
+                useLazyLoading: true, 
+            });
+
+            expect(wrapper.attributes('loading')).toBe('lazy');
+            expect(wrapper.attributes('sizes')).toBe('auto, 50vw');
+        });
+
+        it('omits sizes for lazy-loaded SVG images', () => {
+            const wrapper = factoryMount({
+                src: 'https://example.com/image.svg', 
+            });
+
+            expect(wrapper.attributes('sizes')).toBeUndefined();
         });
     });
 
