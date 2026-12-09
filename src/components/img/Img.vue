@@ -8,7 +8,10 @@
         :loading="useLazyLoading ? 'lazy' : 'eager'"
         :style="imgStyle"
         class="vs-img low-res-img"
-        :class="useGenericLqip ? 'generic-lqip' : ''"
+        :class="{
+            'generic-lqip': useGenericLqip,
+            'vs-img--auto-sized': useLazyLoading && !isSvg,
+        }"
         :srcset="computedSrcSet"
         :low-res-image="resolvedLowResImage"
         :sizes="resolvedSizes"
@@ -203,6 +206,13 @@ export default {
 </script>
 
 <style lang="scss">
+// Auto sizing removes the source image's intrinsic dimensions from layout.
+// Give fluid images a default shape; explicit component styles and utilities win.
+:where(.vs-img--auto-sized.img-fluid) {
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+}
+
 .vs-img {
     &.img-zoom-on-hover {
         transition: transform 0.3s ease-in-out;

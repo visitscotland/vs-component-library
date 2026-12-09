@@ -197,6 +197,25 @@ describe('VsImg', () => {
 
             expect(wrapper.attributes('sizes')).toBeUndefined();
         });
+
+        it('marks only lazy raster images for the auto-sizing layout defaults', async() => {
+            const wrapper = factoryMount({
+                fluid: true,
+            });
+
+            expect(wrapper.classes()).toContain('vs-img--auto-sized');
+
+            await wrapper.setProps({
+                useLazyLoading: false,
+            });
+            expect(wrapper.classes()).not.toContain('vs-img--auto-sized');
+
+            await wrapper.setProps({
+                useLazyLoading: true,
+                src: 'https://example.com/image.svg',
+            });
+            expect(wrapper.classes()).not.toContain('vs-img--auto-sized');
+        });
     });
 
     describe(':accessibility', () => {
