@@ -65,7 +65,7 @@ const osBranding = {
             // Append the copyright statement.
             const div2 = document.createElement('div');
             div2.className = 'os-api-branding copyright';
-            div2.innerHTML = copyrightStatement;
+            div2.textContent = copyrightStatement;
             elem.appendChild(div2);
         }
     },
