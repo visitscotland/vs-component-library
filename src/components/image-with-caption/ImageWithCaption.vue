@@ -291,6 +291,9 @@ export default {
             img {
                 width: 100%;
                 height: 100%;
+                // Auto-sized lazy images must use the wrapper's ratio rather than
+                // the browser's contained intrinsic placeholder dimensions.
+                aspect-ratio: inherit;
                 object-fit: cover;
                 align-self: flex-start;
                 flex-shrink: 0; // IE11 fix, prevents image vertical stretching
