@@ -185,13 +185,13 @@ describe('VsVideoHtml5', () => {
             expect(wrapper.find('video').exists()).toBe(false);
         });
 
-        it('passes posterImageSrc to the fallback image', () => {
+        it('passes posterImageSrc to the fallback image with appropriate query param', () => {
             mockMatchMedia(true);
             const wrapper = factoryShallowMount({
                 posterImageSrc: 'poster.jpg',
             });
 
-            expect(wrapper.find('vs-img-stub').attributes('src')).toBe('poster.jpg');
+            expect(wrapper.find('vs-img-stub').attributes('src')).toBe('poster.jpg?size=lg');
         });
 
         it('does not render the toggle button when prefersReducedMotion is true', () => {
