@@ -91,7 +91,6 @@ export default `
     SECTION END
     ------------------------------------------------------------>
 
-
     <!------------------------------------------------------------
     NEW SECTION - Section header + content swiper
     ------------------------------------------------------------>
@@ -138,7 +137,7 @@ export default `
         <VsContainer>
             <VsRow>
                 <VsCol>
-                    <VsVideo
+                    <VsVideo :cookies-loaded="true" :cookies-allowed="true"
                         video-id="Nz2iwpqsPlI"
                         error-message="Sorry, something's gone wrong. Please try again later"
                         no-js-message="You need Javascript enabled to see this video"
@@ -233,7 +232,7 @@ export default `
         >
             <VsContentSwiperSlide>
                 <figure class="w-100">
-                    <VsVideo 
+                    <VsVideo :cookies-loaded="true" :cookies-allowed="true"
                         video-id="mKfYMgunKmU"
                         error-message="Sorry, something's gone wrong. Please try again later"
                         no-js-message="You need Javascript enabled to see this video"
@@ -254,7 +253,7 @@ export default `
 
             <VsContentSwiperSlide>
                 <figure class="w-100">
-                    <VsVideo 
+                    <VsVideo :cookies-loaded="true" :cookies-allowed="true"
                         video-id="MvRTuU9nf6g"
                         error-message="Sorry, something's gone wrong. Please try again later"
                         no-js-message="You need Javascript enabled to see this video"
@@ -275,7 +274,7 @@ export default `
 
             <VsContentSwiperSlide>
                 <figure class="w-100">
-                    <VsVideo 
+                    <VsVideo :cookies-loaded="true" :cookies-allowed="true"
                         video-id="MvRTuU9nf6g"
                         error-message="Sorry, something's gone wrong. Please try again later"
                         no-js-message="You need Javascript enabled to see this video"
@@ -298,7 +297,6 @@ export default `
     <!------------------------------------------------------------
     SECTION END
     ------------------------------------------------------------>
-
 
     <!------------------------------------------------------------
     NEW SECTION - Section header + content swiper

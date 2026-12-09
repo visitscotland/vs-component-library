@@ -40,7 +40,7 @@ const Template = (args) => ({
         <div
             :class="args.jsDisabled ? 'no-js' : ''"
         >
-            <VsImageWithCaption
+            <VsImageWithCaption :cookies-loaded="args.cookiesLoaded ?? true" :cookies-allowed="args.cookiesAllowed ?? true"
                 v-if="!args.isVideo"
                 v-bind="args"
             >
@@ -76,7 +76,7 @@ const Template = (args) => ({
                 </template>
             </VsImageWithCaption>
 
-            <VsImageWithCaption
+            <VsImageWithCaption :cookies-loaded="args.cookiesLoaded ?? true" :cookies-allowed="args.cookiesAllowed ?? true"
                 v-if="args.isVideo"
                 v-bind="args"
             >
@@ -85,7 +85,6 @@ const Template = (args) => ({
                     {{ args.videoTitle}}
                 </template>
             </VsImageWithCaption>
-
 
             
         </div>
@@ -97,7 +96,7 @@ const Template = (args) => ({
         >
             <VsRow>
                 <VsCol cols="12">
-                    <VsVideo
+                    <VsVideo :cookies-loaded="args.cookiesLoaded ?? true" :cookies-allowed="args.cookiesAllowed ?? true"
                         video-id="c05sg3G4oA4"
                         video-title="Test Video"
                         class="mb-200"
@@ -113,6 +112,8 @@ const Template = (args) => ({
 });
 
 const base = {
+    cookiesLoaded: true,
+    cookiesAllowed: true,
     imageSrc: 'fixtures/image-with-caption/images/jm-barrie.jpg',
     altText: 'Visit the birthplace of JM Barrie in Kirriemuir',
     closedDefaultCaption: false,
@@ -186,19 +187,9 @@ export const NoCookies = Template.bind({
 NoCookies.args = {
     ...base,
     ...WithVideo.args,
+    cookiesLoaded: true,
+    cookiesAllowed: false,
 };
-
-NoCookies.decorators = [
-    () => {
-        window.bypassCookiesRequired = false;
-
-        return {
-            template: `
-                <story/>
-            `,
-        };
-    },
-];
 
 export const NoJavascript = Template.bind({
 });

@@ -6,7 +6,6 @@ config.global.renderStubDefaultSlot = true;
 
 jest.mock('@/stores/video.store.ts');
 jest.mock('@/utils/svg-context');
-jest.mock('@/mixins/verifyCookiesMixin.js');
 
 const videoTitleSlot = 'Video title';
 const buttonText = 'Button text';
@@ -16,6 +15,8 @@ const factoryShallowMount = (propsData) => shallowMount(VsVideoCaption, {
         'video-title': videoTitleSlot,
     },
     propsData: {
+        cookiesLoaded: true,
+        cookiesAllowed: true,
         videoBtnText: buttonText,
         withToggleBtn: true,
         videoId: '123456',
@@ -38,8 +39,9 @@ describe('VsVideoCaption', () => {
         it('should render the video title slot content', async() => {
             const wrapper = factoryShallowMount();
 
-            wrapper.setData({
-                requiredCookies: [],
+            wrapper.setProps({
+                cookiesLoaded: true,
+                cookiesAllowed: true,
             });
 
             await wrapper.vm.$nextTick();
@@ -58,8 +60,9 @@ describe('VsVideoCaption', () => {
         it('renders the video duration', async() => {
             const wrapper = factoryShallowMount();
 
-            wrapper.setData({
-                requiredCookies: [],
+            wrapper.setProps({
+                cookiesLoaded: true,
+                cookiesAllowed: true,
             });
 
             await wrapper.vm.$nextTick();
@@ -82,8 +85,9 @@ describe('VsVideoCaption', () => {
         it('should populate button text with the `videoBtnText` prop', async() => {
             const wrapper = factoryShallowMount();
 
-            wrapper.setData({
-                requiredCookies: [],
+            wrapper.setProps({
+                cookiesLoaded: true,
+                cookiesAllowed: true,
             });
 
             await wrapper.vm.$nextTick();
@@ -96,8 +100,9 @@ describe('VsVideoCaption', () => {
         it('should include a toggle button if `withToggleBtn` prop is true', async() => {
             const wrapper = factoryShallowMount();
 
-            wrapper.setData({
-                requiredCookies: [],
+            wrapper.setProps({
+                cookiesLoaded: true,
+                cookiesAllowed: true,
             });
 
             await wrapper.vm.$nextTick();
@@ -110,8 +115,9 @@ describe('VsVideoCaption', () => {
             wrapper.setProps({
                 withToggleBtn: false,
             });
-            wrapper.setData({
-                requiredCookies: [],
+            wrapper.setProps({
+                cookiesLoaded: true,
+                cookiesAllowed: true,
             });
             await wrapper.vm.$nextTick();
 
@@ -123,8 +129,9 @@ describe('VsVideoCaption', () => {
             wrapper.setProps({
                 variant: 'narrow',
             });
-            wrapper.setData({
-                requiredCookies: [],
+            wrapper.setProps({
+                cookiesLoaded: true,
+                cookiesAllowed: true,
             });
             await wrapper.vm.$nextTick();
 

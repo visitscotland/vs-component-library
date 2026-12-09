@@ -14,12 +14,14 @@
 </template>
 
 <script>
+import consentProps from '@/utils/consent-props';
 import VsVideoYoutube from './components/VideoYoutube.vue';
 import VsVideoHtml5 from './components/VideoHtml5.vue';
 
 export default {
     name: 'VsVideo',
     props: {
+        ...consentProps,
         /**
          * The type of video player to display
          */
