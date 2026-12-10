@@ -155,7 +155,7 @@ describe('VsImg', () => {
             const wrapper = factoryMount();
 
             expect(wrapper.attributes('loading')).toBe('lazy');
-            expect(wrapper.attributes('sizes')).toBe('auto, 100vw');
+            expect(wrapper.attributes('sizes')).toBe('100vw');
         });
 
         it('should construct a responsive `sizes` attribute if grid properties are provided', () => {
@@ -169,21 +169,31 @@ describe('VsImg', () => {
                 },
             );
 
-            expect(wrapper.attributes('sizes')).toBe('auto, (min-width: 992px) 25vw, (min-width: 769px) 50vw, 100vw');
+            expect(wrapper.attributes('sizes')).toBe('(min-width: 992px) 25vw, (min-width: 769px) 50vw, 100vw');
         });
 
         it('uses only the calculated sizes for eager images and updates when loading changes', async() => {
             const wrapper = factoryMount({
-                useLazyLoading: false, 
+                useLazyLoading: false,
             }, {
-                cols: 6, 
+                cols: 6,
             });
 
             expect(wrapper.attributes('loading')).toBe('eager');
             expect(wrapper.attributes('sizes')).toBe('50vw');
 
+            Object.defineProperties(wrapper.element, {
+                naturalWidth: {
+                    value: 1200,
+                },
+                naturalHeight: {
+                    value: 800,
+                },
+            });
+            await wrapper.trigger('load');
+
             await wrapper.setProps({
-                useLazyLoading: true, 
+                useLazyLoading: true,
             });
 
             expect(wrapper.attributes('loading')).toBe('lazy');
@@ -192,18 +202,42 @@ describe('VsImg', () => {
 
         it('omits sizes for lazy-loaded SVG images', () => {
             const wrapper = factoryMount({
-                src: 'https://example.com/image.svg', 
+                src: 'https://example.com/image.svg',
             });
 
             expect(wrapper.attributes('sizes')).toBeUndefined();
         });
 
-        it('marks only lazy raster images for the auto-sizing layout defaults', async() => {
+        it('restores natural portrait dimensions before enabling auto sizes', async() => {
             const wrapper = factoryMount({
                 fluid: true,
             });
 
+            expect(wrapper.classes()).not.toContain('vs-img--auto-sized');
+            Object.defineProperties(wrapper.element, {
+                naturalWidth: {
+                    value: 600,
+                    configurable: true,
+                },
+                naturalHeight: {
+                    value: 900,
+                    configurable: true,
+                },
+            });
+            await wrapper.trigger('load');
+
             expect(wrapper.classes()).toContain('vs-img--auto-sized');
+            expect(wrapper.attributes('sizes')).toBe('auto, 100vw');
+            expect(wrapper.element.style.getPropertyValue('--vs-img-natural-ratio')).toBe('600 / 900');
+            expect(wrapper.element.style.getPropertyValue('--vs-img-natural-width')).toBe('600px');
+            expect(wrapper.element.style.backgroundImage).toBe('');
+
+            // A new srcset candidate must not change the image's layout dimensions.
+            Object.defineProperty(wrapper.element, 'naturalWidth', {
+                value: 300,
+            });
+            await wrapper.trigger('load');
+            expect(wrapper.element.style.getPropertyValue('--vs-img-natural-width')).toBe('600px');
 
             await wrapper.setProps({
                 useLazyLoading: false,
@@ -215,6 +249,57 @@ describe('VsImg', () => {
                 src: 'https://example.com/image.svg',
             });
             expect(wrapper.classes()).not.toContain('vs-img--auto-sized');
+        });
+
+        it('uses auto sizes immediately when CSS already defines an aspect ratio', async() => {
+            const computedStyle = jest.spyOn(window, 'getComputedStyle').mockReturnValue({
+                aspectRatio: '3 / 2',
+            });
+            const wrapper = factoryMount();
+            await wrapper.vm.$nextTick();
+
+            expect(wrapper.attributes('sizes')).toBe('auto, 100vw');
+            expect(wrapper.element.style.aspectRatio).toBe('');
+            computedStyle.mockRestore();
+        });
+
+        it('clears intrinsic dimensions when the source changes', async() => {
+            const wrapper = factoryMount();
+            Object.defineProperties(wrapper.element, {
+                naturalWidth: {
+                    value: 1200,
+                },
+                naturalHeight: {
+                    value: 600,
+                },
+            });
+            await wrapper.trigger('load');
+            await wrapper.setProps({
+                src: 'https://example.com/portrait.jpg',
+            });
+
+            expect(wrapper.attributes('sizes')).toBe('100vw');
+            expect(wrapper.element.style.getPropertyValue('--vs-img-natural-ratio')).toBe('');
+            expect(wrapper.element.style.backgroundImage).toContain('portrait.jpg?size=xxs');
+        });
+
+        it('preserves fractional intrinsic dimensions instead of rounding the layout', async() => {
+            const wrapper = factoryMount();
+            Object.defineProperties(wrapper.element, {
+                naturalWidth: {
+                    value: 351,
+                },
+                naturalHeight: {
+                    value: 234,
+                },
+            });
+            jest.spyOn(wrapper.element, 'getBoundingClientRect').mockReturnValue({
+                width: 351.5625,
+                height: 234.375,
+            });
+            await wrapper.trigger('load');
+
+            expect(wrapper.element.style.getPropertyValue('--vs-img-natural-ratio')).toBe('351.5625 / 234.375');
         });
     });
 

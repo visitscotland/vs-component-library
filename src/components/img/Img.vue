@@ -10,12 +10,12 @@
         class="vs-img low-res-img"
         :class="{
             'generic-lqip': useGenericLqip,
-            'vs-img--auto-sized': useLazyLoading && !isSvg,
+            'vs-img--auto-sized': useLazyLoading && !isSvg && autoSizesReady,
         }"
         :srcset="computedSrcSet"
         :low-res-image="resolvedLowResImage"
         :sizes="resolvedSizes"
-        @load="imageLoaded = true"
+        @load="onImageLoad"
     >
         <!-- @slot Default slot for image content -->
         <slot />
@@ -28,8 +28,8 @@ import srcSetMixin from '../../mixins/srcSetMixin';
 import imgSizesMixin from '../../mixins/imgSizesMixin';
 
 /**
- * A responsive image component that displays images efficiently 
- * across devices while supporting accessibility, 
+ * A responsive image component that displays images efficiently
+ * across devices while supporting accessibility,
  * responsive loading, and performance optimisation.
  *
  * @displayName Img
@@ -108,6 +108,8 @@ export default {
     data() {
         return {
             imageLoaded: false,
+            naturalSize: null,
+            autoSizesReady: false,
         };
     },
     computed: {
@@ -140,7 +142,8 @@ export default {
                 return null;
             }
 
-            return this.useLazyLoading ? `auto, ${this.computedSizes}` : this.computedSizes;
+            return this.useLazyLoading && this.autoSizesReady
+                ? `auto, ${this.computedSizes}` : this.computedSizes;
         },
         /**
          * Apply the LQIP background while the image loads.
@@ -148,17 +151,21 @@ export default {
          * This is removed once the image has loaded.
          */
         imgStyle() {
-            if (this.useGenericLqip
-                || this.isSvg
-                || !this.resolvedLowResImage
-                || this.imageLoaded
-            ) {
-                return null;
+            const style = {
+            };
+
+            if (this.useLazyLoading && !this.isSvg && this.naturalSize) {
+                style['--vs-img-natural-ratio'] = `${this.naturalSize.width} / ${this.naturalSize.height}`;
+                style['--vs-img-natural-width'] = `${this.naturalSize.width}px`;
+                style['--vs-img-natural-height'] = `${this.naturalSize.height}px`;
             }
 
-            return {
-                backgroundImage: `url(${this.resolvedLowResImage})`,
-            };
+            if (!this.useGenericLqip && !this.isSvg
+                && this.resolvedLowResImage && !this.imageLoaded) {
+                style.backgroundImage = `url(${this.resolvedLowResImage})`;
+            }
+
+            return Object.keys(style).length ? style : null;
         },
         /**
          * Determine whether the image source is an SVG.
@@ -202,15 +209,67 @@ export default {
             return this.fullSrcSet;
         },
     },
+    watch: {
+        src() {
+            this.imageLoaded = false;
+            this.naturalSize = null;
+            this.autoSizesReady = false;
+            this.$nextTick(this.prepareAutoSizes);
+        },
+    },
+    mounted() {
+        this.prepareAutoSizes();
+    },
+    methods: {
+        prepareAutoSizes() {
+            const image = this.$el;
+            if (image.tagName !== 'IMG' || this.isSvg) return;
+
+            // A CSS ratio gives lazy images a reliable box before they load.
+            // Otherwise retain the existing sizes until intrinsic dimensions arrive.
+            const ratio = window.getComputedStyle(image).aspectRatio;
+            if (ratio && ratio !== 'auto') this.autoSizesReady = true;
+
+            if (image.complete && image.naturalWidth) {
+                this.onImageLoad({
+                    target: image,
+                });
+            }
+        },
+        onImageLoad(event) {
+            const image = event.target;
+            this.imageLoaded = true;
+
+            if (this.isSvg || !image.naturalWidth || !image.naturalHeight) return;
+
+            // Keep the first intrinsic size: subsequent source selection must not
+            // feed density-adjusted dimensions back into the image's layout.
+            if (!this.naturalSize) {
+                const box = image.getBoundingClientRect();
+                const ratio = window.getComputedStyle(image).aspectRatio;
+                // naturalWidth/naturalHeight round density-adjusted dimensions.
+                // Before containment, the rendered box preserves fractional sizes
+                // and the intrinsic ratio more accurately when no CSS ratio is set.
+                const useRenderedRatio = (!ratio || ratio === 'auto') && box.width > 0 && box.height > 0;
+                const width = useRenderedRatio
+                    ? Math.max(image.naturalWidth, box.width) : image.naturalWidth;
+                this.naturalSize = {
+                    width,
+                    height: useRenderedRatio ? width * box.height / box.width : image.naturalHeight,
+                };
+            }
+            this.autoSizesReady = true;
+        },
+    },
 };
 </script>
 
 <style lang="scss">
-// Auto sizing removes the source image's intrinsic dimensions from layout.
-// Give fluid images a default shape; explicit component styles and utilities win.
-:where(.vs-img--auto-sized.img-fluid) {
-    aspect-ratio: 3 / 2;
-    object-fit: cover;
+// Replace containment's placeholder with the image's own dimensions.
+// Zero specificity lets explicit component ratios and fit styles take priority.
+:where(.vs-img--auto-sized) {
+    aspect-ratio: var(--vs-img-natural-ratio, auto);
+    contain-intrinsic-size: var(--vs-img-natural-width, 300px) var(--vs-img-natural-height, 150px);
 }
 
 .vs-img {
