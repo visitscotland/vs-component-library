@@ -8,14 +8,11 @@
         :loading="useLazyLoading ? 'lazy' : 'eager'"
         :style="imgStyle"
         class="vs-img low-res-img"
-        :class="{
-            'generic-lqip': useGenericLqip,
-            'vs-img--auto-sized': useLazyLoading && !isSvg && autoSizesReady,
-        }"
+        :class="useGenericLqip ? 'generic-lqip' : ''"
         :srcset="computedSrcSet"
         :low-res-image="resolvedLowResImage"
         :sizes="resolvedSizes"
-        @load="onImageLoad"
+        @load="imageLoaded = true"
     >
         <!-- @slot Default slot for image content -->
         <slot />
@@ -108,7 +105,6 @@ export default {
     data() {
         return {
             imageLoaded: false,
-            naturalSize: null,
             autoSizesReady: false,
         };
     },
@@ -133,8 +129,8 @@ export default {
         },
         /**
          * Generate the sizes attribute for responsive raster images.
-         * Lazy-loaded images use their rendered width where supported,
-         * with the calculated grid sizes as a fallback.
+         * Lazy images with an explicit CSS ratio use their rendered width.
+         * Other images retain the calculated grid sizes throughout loading.
          * Omitted for SVGs.
          */
         resolvedSizes() {
@@ -151,21 +147,14 @@ export default {
          * This is removed once the image has loaded.
          */
         imgStyle() {
-            const style = {
+            if (this.useGenericLqip || this.isSvg
+                || !this.resolvedLowResImage || this.imageLoaded) {
+                return null;
+            }
+
+            return {
+                backgroundImage: `url(${this.resolvedLowResImage})`,
             };
-
-            if (this.useLazyLoading && !this.isSvg && this.naturalSize) {
-                style['--vs-img-natural-ratio'] = `${this.naturalSize.width} / ${this.naturalSize.height}`;
-                style['--vs-img-natural-width'] = `${this.naturalSize.width}px`;
-                style['--vs-img-natural-height'] = `${this.naturalSize.height}px`;
-            }
-
-            if (!this.useGenericLqip && !this.isSvg
-                && this.resolvedLowResImage && !this.imageLoaded) {
-                style.backgroundImage = `url(${this.resolvedLowResImage})`;
-            }
-
-            return Object.keys(style).length ? style : null;
         },
         /**
          * Determine whether the image source is an SVG.
@@ -212,7 +201,6 @@ export default {
     watch: {
         src() {
             this.imageLoaded = false;
-            this.naturalSize = null;
             this.autoSizesReady = false;
             this.$nextTick(this.prepareAutoSizes);
         },
@@ -223,55 +211,19 @@ export default {
     methods: {
         prepareAutoSizes() {
             const image = this.$el;
+            this.autoSizesReady = false;
             if (image.tagName !== 'IMG' || this.isSvg) return;
 
-            // A CSS ratio gives lazy images a reliable box before they load.
-            // Otherwise retain the existing sizes until intrinsic dimensions arrive.
+            // Enable auto only when CSS defines the ratio before the first load.
+            // Ratios containing "auto" still depend on the source's dimensions.
             const ratio = window.getComputedStyle(image).aspectRatio;
-            if (ratio && ratio !== 'auto') this.autoSizesReady = true;
-
-            if (image.complete && image.naturalWidth) {
-                this.onImageLoad({
-                    target: image,
-                });
-            }
-        },
-        onImageLoad(event) {
-            const image = event.target;
-            this.imageLoaded = true;
-
-            if (this.isSvg || !image.naturalWidth || !image.naturalHeight) return;
-
-            // Keep the first intrinsic size: subsequent source selection must not
-            // feed density-adjusted dimensions back into the image's layout.
-            if (!this.naturalSize) {
-                const box = image.getBoundingClientRect();
-                const ratio = window.getComputedStyle(image).aspectRatio;
-                // naturalWidth/naturalHeight round density-adjusted dimensions.
-                // Before containment, the rendered box preserves fractional sizes
-                // and the intrinsic ratio more accurately when no CSS ratio is set.
-                const useRenderedRatio = (!ratio || ratio === 'auto') && box.width > 0 && box.height > 0;
-                const width = useRenderedRatio
-                    ? Math.max(image.naturalWidth, box.width) : image.naturalWidth;
-                this.naturalSize = {
-                    width,
-                    height: useRenderedRatio ? width * box.height / box.width : image.naturalHeight,
-                };
-            }
-            this.autoSizesReady = true;
+            this.autoSizesReady = Boolean(ratio && !ratio.includes('auto'));
         },
     },
 };
 </script>
 
 <style lang="scss">
-// Replace containment's placeholder with the image's own dimensions.
-// Zero specificity lets explicit component ratios and fit styles take priority.
-:where(.vs-img--auto-sized) {
-    aspect-ratio: var(--vs-img-natural-ratio, auto);
-    contain-intrinsic-size: var(--vs-img-natural-width, 300px) var(--vs-img-natural-height, 150px);
-}
-
 .vs-img {
     &.img-zoom-on-hover {
         transition: transform 0.3s ease-in-out;
