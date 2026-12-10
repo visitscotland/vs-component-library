@@ -1,5 +1,6 @@
 <template>
     <BImg
+        v-image-loading="useLazyLoading"
         v-bind="$attrs"
         :src="src"
         :alt="alt"
@@ -20,6 +21,7 @@
 </template>
 
 <script>
+import { normalizeClass } from 'vue';
 import { BImg } from 'bootstrap-vue-next';
 import srcSetMixin from '../../mixins/srcSetMixin';
 import imgSizesMixin from '../../mixins/imgSizesMixin';
@@ -38,6 +40,15 @@ export default {
     release: '0.0.1',
     components: {
         BImg,
+    },
+    directives: {
+        imageLoading: {
+            // BImg patches src/srcset before loading. Set loading before Vue
+            // patches any attributes, so a lazy image cannot start an eager fetch.
+            created(image, binding) {
+                image.setAttribute('loading', binding.value ? 'lazy' : 'eager');
+            },
+        },
     },
     mixins: [
         srcSetMixin,
@@ -105,7 +116,6 @@ export default {
     data() {
         return {
             imageLoaded: false,
-            autoSizesReady: false,
         };
     },
     computed: {
@@ -129,7 +139,7 @@ export default {
         },
         /**
          * Generate the sizes attribute for responsive raster images.
-         * Lazy images with an explicit CSS ratio use their rendered width.
+         * Lazy images using the 3:2 utility opt into auto sizing during SSR.
          * Other images retain the calculated grid sizes throughout loading.
          * Omitted for SVGs.
          */
@@ -138,7 +148,10 @@ export default {
                 return null;
             }
 
-            return this.useLazyLoading && this.autoSizesReady
+            const hasAspectRatio = normalizeClass(this.$attrs.class)
+                .split(/\s+/).includes('aspect-ratio-3-2');
+
+            return this.useLazyLoading && hasAspectRatio
                 ? `auto, ${this.computedSizes}` : this.computedSizes;
         },
         /**
@@ -201,23 +214,6 @@ export default {
     watch: {
         src() {
             this.imageLoaded = false;
-            this.autoSizesReady = false;
-            this.$nextTick(this.prepareAutoSizes);
-        },
-    },
-    mounted() {
-        this.prepareAutoSizes();
-    },
-    methods: {
-        prepareAutoSizes() {
-            const image = this.$el;
-            this.autoSizesReady = false;
-            if (image.tagName !== 'IMG' || this.isSvg) return;
-
-            // Enable auto only when CSS defines the ratio before the first load.
-            // Ratios containing "auto" still depend on the source's dimensions.
-            const ratio = window.getComputedStyle(image).aspectRatio;
-            this.autoSizesReady = Boolean(ratio && !ratio.includes('auto'));
         },
     },
 };
