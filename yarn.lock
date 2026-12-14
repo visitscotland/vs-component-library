@@ -4565,21 +4565,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@storybook/addon-links@npm:10.6.9":
-  version: 10.6.9
-  resolution: "@storybook/addon-links@npm:10.6.9"
-  dependencies:
-    "@storybook/global": "npm:^5.0.0"
+"@storybook/addon-links@npm:11.0.0":
+  version: 11.0.0
+  resolution: "@storybook/addon-links@npm:11.0.0"
   peerDependencies:
-    "@types/react": ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
-    react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
-    storybook: ^10.6.9
+    "@types/react": ^18.0.0 || ^19.0.0
+    react: ^18.0.0 || ^19.0.0
+    storybook: ^11.0.0
   peerDependenciesMeta:
     "@types/react":
       optional: true
     react:
       optional: true
-  checksum: 10c0/20961d69b69de8888e23dc15342db8f28349565221f2acb50bd6b3dbc42f7728743193c9c5984464d049a3e37368dac79a1df087e4f58ca9946a2cb5e8afe47d
+  checksum: 10c0/7daf9405317840421ec9c2bffa682d0adc0f5192cb914756148bb0ff47c8d651faa76c8c5db29f1299ba0ddf8c2484113ec509e9bb7effa6a46568b0849d1496
   languageName: node
   linkType: hard
 
@@ -5418,7 +5416,7 @@ __metadata:
     "@semantic-release/npm": "npm:^13.1.5"
     "@storybook/addon-a11y": "npm:10.6.9"
     "@storybook/addon-docs": "npm:10.6.8"
-    "@storybook/addon-links": "npm:10.6.9"
+    "@storybook/addon-links": "npm:11.0.0"
     "@storybook/vue3-vite": "npm:10.6.10"
     "@types/google.maps": "npm:^3.64.0"
     "@types/node": "npm:^26.0.1"
