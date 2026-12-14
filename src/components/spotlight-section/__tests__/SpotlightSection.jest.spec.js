@@ -1,4 +1,6 @@
 import { shallowMount, config } from '@vue/test-utils';
+import { createSSRApp } from 'vue';
+import { renderToString } from 'vue/server-renderer';
 import axe from '@/../test/unit/helpers/axe-helper';
 import VsSpotlightSection from '../SpotlightSection.vue';
 
@@ -50,13 +52,79 @@ describe('VsSpotlightSection', () => {
                 imageSrc: 'test-image.jpg',
             });
 
-            expect(wrapper.attributes('style')).toContain('background-image: url("test-image.jpg")');
+            expect(wrapper.attributes('style')).toContain('background-image: url("test-image.jpg?size=lg")');
         });
 
         it('should not apply background image when imageSrc is not provided', () => {
             const wrapper = factoryShallowMount();
 
             expect(wrapper.attributes('style')).toBeFalsy();
+        });
+
+        it.each([
+            ['https://develop-brc.visitscotland.com/binaries/content/gallery/test/image.jpg', '?size=lg'],
+            ['/binaries/content/gallery/test/image.jpg?preview=test', '?preview=test&size=lg'],
+            ['/binaries/content/gallery/test/image.jpg#image', '?size=lg#image'],
+        ])('resizes CMS gallery background %s', (imageSrc, suffix) => {
+            const wrapper = factoryShallowMount({
+                imageSrc,
+            });
+
+            expect(wrapper.element.style.backgroundImage).toContain(`/binaries/content/gallery/test/image.jpg${suffix}`);
+        });
+
+        it.each([
+            '/binaries/content/gallery/test/image.jpg?size=md',
+        ])('keeps already sized images unchanged: %s', (imageSrc) => {
+            const wrapper = factoryShallowMount({
+                imageSrc,
+            });
+
+            expect(wrapper.vm.backgroundImageSrc).toBe(imageSrc);
+        });
+
+        it.each([
+            '/assets/images/illustrations/newsletter-background.jpg',
+            'https://www.visitscotland.com/wsimgs/landscape.jpg',
+            'https://images.example.com/landscape.jpg',
+        ])('adds a resizer size regardless of the image path: %s', (imageSrc) => {
+            const wrapper = factoryShallowMount({
+                imageSrc,
+            });
+
+            expect(wrapper.vm.backgroundImageSrc).toBe(`${imageSrc}?size=lg`);
+        });
+
+        it('includes the resizer parameter in the server-rendered background', async() => {
+            const html = await renderToString(createSSRApp(VsSpotlightSection, {
+                heading: 'Test Heading',
+                ctaLink: '#',
+                ctaText: 'Learn More',
+                imageSrc: '/binaries/content/gallery/test/image.jpg',
+            }));
+
+            expect(html).toContain('background-image:url(/binaries/content/gallery/test/image.jpg?size=lg)');
+        });
+
+        it.each([
+            'https://example.com/image.svg',
+            '/assets/image.SVG?version=2#illustration',
+            '/binaries/content/gallery/test/image.svg',
+            'data:image/svg+xml;base64,PHN2Zy8+',
+        ])('does not resize SVG backgrounds: %s', (imageSrc) => {
+            const wrapper = factoryShallowMount({
+                imageSrc,
+            });
+
+            expect(wrapper.vm.backgroundImageSrc).toBe(imageSrc);
+        });
+
+        it('does not mistake an SVG reference in a raster image query for an SVG', () => {
+            const wrapper = factoryShallowMount({
+                imageSrc: 'https://example.com/image.jpg?reference=image.svg',
+            });
+
+            expect(wrapper.vm.backgroundImageSrc).toBe('https://example.com/image.jpg?reference=image.svg&size=lg');
         });
 
         it('should apply compact class when compact is true', () => {

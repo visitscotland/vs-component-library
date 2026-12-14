@@ -1,7 +1,7 @@
 <template>
     <div
         :class="spotlightSectionClasses"
-        :style="imageSrc ? { backgroundImage: `url(${imageSrc})` } : {}"
+        :style="backgroundImageSrc ? { backgroundImage: `url(${backgroundImageSrc})` } : {}"
         data-test="vs-spotlight-section"
     >
         <div class="vs-spotlight-section__content-overlay">
@@ -81,6 +81,7 @@
 import VsHeading from '@/components/heading/Heading.vue';
 import VsBody from '@/components/body/Body.vue';
 import VsButton from '@/components/button/Button.vue';
+import srcSetMixin from '@/mixins/srcSetMixin';
 
 /**
  * Component for the spotlight section.
@@ -100,6 +101,7 @@ export default {
         VsBody,
         VsButton,
     },
+    mixins: [srcSetMixin],
     props: {
         /**
          * The text for the heading
@@ -145,6 +147,21 @@ export default {
         },
     },
     computed: {
+        backgroundImageSrc() {
+            const [source, fragment] = this.imageSrc.split('#');
+            const path = source.split('?')[0].trim().toLowerCase();
+            if (path.endsWith('.svg') || this.imageSrc.trim().startsWith('data:image/svg+xml')) {
+                return this.imageSrc;
+            }
+
+            const query = source.split('?')[1];
+            if (new URLSearchParams(query).has('size')) {
+                return this.imageSrc;
+            }
+
+            const resized = this.specificImgSize('lg', source);
+            return fragment === undefined ? resized : `${resized}#${fragment}`;
+        },
         spotlightSectionClasses() {
             return {
                 'vs-spotlight-section': true,
