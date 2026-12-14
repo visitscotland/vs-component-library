@@ -19,7 +19,7 @@ const Template = (args) => ({
     },
     template: `
         <div :class="args.jsDisabled ? 'no-js' : ''">
-            <VsVideo 
+            <VsVideo :cookies-loaded="args.cookiesLoaded ?? true" :cookies-allowed="args.cookiesAllowed ?? true"
                 v-bind="args"
             ></VsVideo>
         </div>
@@ -27,6 +27,8 @@ const Template = (args) => ({
 });
 
 const base = {
+    cookiesLoaded: true,
+    cookiesAllowed: true,
     videoId: 'c05sg3G4oA4',
     noJsMessage: 'You need Javascript enabled to see this video',
     noCookiesMessage: 'You need cookies enabled to see this video',
@@ -52,19 +54,9 @@ AmbientVideo.args = {
 export const NoCookies = Template.bind();
 NoCookies.args = {
     ...base,
+    cookiesLoaded: true,
+    cookiesAllowed: false,
 };
-
-NoCookies.decorators = [
-    () => {
-        window.bypassCookiesRequired = false;
-
-        return {
-            template: `
-                <story/>
-            `,
-        };
-    },
-];
 
 export const NoJavascript = Template.bind();
 NoJavascript.args = {

@@ -21,7 +21,7 @@ export default function categoryCardContentSwiper({
                     ref="overlayCard"
                 >
                     <template #vs-card-image>
-                        <VsVideo
+                        <VsVideo :cookies-loaded="true" :cookies-allowed="true"
                             v-if="card.videoSrc"
                             :ref="'cardVideo-' + index"
                             video-type="html5"

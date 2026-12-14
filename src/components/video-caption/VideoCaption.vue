@@ -8,7 +8,7 @@
             data-test="video-caption-variants"
             class="vs-video-caption"
             :class="`vs-video-caption--${variant}`"
-            v-if="videoLoaded && cookiesAllowed"
+            v-if="videoLoaded && (cookiesLoaded && cookiesAllowed)"
             key="video-caption"
         >
             <div
@@ -41,7 +41,7 @@
 
             <div
                 class="vs-video-caption__details"
-                v-if="cookiesAllowed"
+                v-if="(cookiesLoaded && cookiesAllowed)"
             >
                 <p class="vs-video-caption__title">
                     <!-- @slot Slot for video title -->
@@ -55,7 +55,7 @@
         </div>
 
         <div
-            v-if="!(videoLoaded && cookiesAllowed) && showCookieMessage"
+            v-if="!(videoLoaded && (cookiesLoaded && cookiesAllowed)) && showCookieMessage"
             class="vs-video-caption vs-video-caption--warning"
         >
             <VsWarning
@@ -84,16 +84,12 @@
 </template>
 
 <script>
+import consentProps from '@/utils/consent-props';
 import VsButton from '@/components/button/Button.vue';
 import VsToggleButton from '@/components/toggle-button/ToggleButton.vue';
 import VsWarning from '@/components/warning/Warning.vue';
 
 import useVideoStore from '@/stores/video.store';
-
-import verifyCookiesMixin from '../../mixins/verifyCookiesMixin';
-import requiredCookiesData from '../../utils/required-cookies-data';
-
-const cookieValues = requiredCookiesData.youtube;
 
 /**
  * @deprecated Use new MediaCaption component instead.
@@ -112,9 +108,6 @@ export default {
         VsToggleButton,
         VsWarning,
     },
-    mixins: [
-        verifyCookiesMixin,
-    ],
     inject: {
         noJsMessage: {
             default: '',
@@ -130,6 +123,7 @@ export default {
         },
     },
     props: {
+        ...consentProps,
         /**
          * Text for the play video button
          */
@@ -174,7 +168,6 @@ export default {
     data() {
         return {
             showErrorMessage: false,
-            requiredCookies: cookieValues,
         };
     },
     computed: {
@@ -189,7 +182,7 @@ export default {
             return false;
         },
         showCookieMessage() {
-            if (!this.cookiesAllowed
+            if (!(this.cookiesLoaded && this.cookiesAllowed)
                 && this.noCookiesMessage) {
                 return true;
             }
@@ -202,6 +195,7 @@ export default {
             this.$emit('toggleAction');
         },
         emitShowModal() {
+            if (!this.cookiesLoaded || !this.cookiesAllowed) return;
             if (this.emitter) {
                 this.emitter.emit('showModal', this.videoId, '#videoShow');
             }

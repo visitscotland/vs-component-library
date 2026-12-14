@@ -74,7 +74,6 @@ export default `
     SECTION END
     ------------------------------------------------------------>
 
-
      <!------------------------------------------------------------
     NEW SECTION - Section header + content swiper ( 3cards)
     ------------------------------------------------------------>
@@ -99,7 +98,6 @@ export default `
     SECTION END
     ------------------------------------------------------------>
 
-
     <!------------------------------------------------------------
     NEW SECTION - Spotlight section
     ------------------------------------------------------------>
@@ -115,7 +113,7 @@ export default `
                         ctaText="Explore slow travel adventures"
                     >
                     <template #vs-spotlight-section-media>
-                        <VsVideo
+                        <VsVideo :cookies-loaded="true" :cookies-allowed="true"
                             ref="spotlightVideo"
                             video-type="html5"
                             poster-image-src="fixtures/hero/images/lavendar-fields.jpg"
@@ -197,7 +195,6 @@ export default `
     SECTION END
     ------------------------------------------------------------>
 
-
     <!------------------------------------------------------------
     NEW SECTION - Spotlight section
     ------------------------------------------------------------>
@@ -246,7 +243,6 @@ export default `
     <!------------------------------------------------------------
     SECTION END
     ------------------------------------------------------------>
-
 
     <!------------------------------------------------------------
     NEW SECTION - Section header + content swiper ( 4 cards)

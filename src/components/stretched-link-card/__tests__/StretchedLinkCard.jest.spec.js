@@ -5,7 +5,6 @@ import axe from '@/../test/unit/helpers/axe-helper';
 import { setActivePinia, createPinia } from 'pinia';
 import VsStretchedLinkCard from '../StretchedLinkCard.vue';
 
-jest.mock('@/mixins/verifyCookiesMixin.js');
 
 config.global.renderStubDefaultSlot = true;
 
@@ -16,6 +15,8 @@ jest.mock('@/stores/video.store.ts');
 function mountOptions(slotsData) {
     return {
         propsData: {
+            cookiesLoaded: true,
+            cookiesAllowed: true,
             link: 'https://www.visitscotland.com/',
             type: 'external',
             imgSrc: imgUrl,
@@ -76,8 +77,9 @@ describe('VsStretchedLinkCard', () => {
                 headingStyle: 'heading-xxs',
             });
 
-            wrapper.setData({
-                requiredCookies: [],
+            wrapper.setProps({
+                cookiesLoaded: true,
+                cookiesAllowed: true,
             });
 
             await wrapper.vm.$nextTick();
@@ -94,8 +96,9 @@ describe('VsStretchedLinkCard', () => {
                 videoId: '123456',
             });
 
-            wrapper.setData({
-                requiredCookies: [],
+            wrapper.setProps({
+                cookiesLoaded: true,
+                cookiesAllowed: true,
             });
 
             await wrapper.vm.$nextTick();
@@ -112,8 +115,9 @@ describe('VsStretchedLinkCard', () => {
                 videoBtnText,
             });
 
-            wrapper.setData({
-                requiredCookies: [],
+            wrapper.setProps({
+                cookiesLoaded: true,
+                cookiesAllowed: true,
             });
 
             await wrapper.vm.$nextTick();
@@ -130,8 +134,8 @@ describe('VsStretchedLinkCard', () => {
                 errorType: 'image',
             });
 
-            wrapper.setData({
-                cookieManagerLoaded: false,
+            wrapper.setProps({
+                cookiesLoaded: false,
             });
 
             await wrapper.vm.$nextTick();

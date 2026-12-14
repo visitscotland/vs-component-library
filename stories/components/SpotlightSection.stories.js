@@ -50,7 +50,7 @@ const Template = (args) => ({
     template: `
         <VsSpotlightSection v-bind="args">
             <template #vs-spotlight-section-media>
-                <VsVideo
+                <VsVideo :cookies-loaded="args.cookiesLoaded ?? true" :cookies-allowed="args.cookiesAllowed ?? true"
                     v-if="args.videoSrc"
                     ref="spotlightVideo"
                     video-type="html5"
@@ -78,6 +78,8 @@ const Template = (args) => ({
 });
 
 const base = {
+    cookiesLoaded: true,
+    cookiesAllowed: true,
     ctaLink: '#',
 };
 

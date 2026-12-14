@@ -73,6 +73,8 @@ const Template = (args) => ({
             >
                 <vs-megalink-link-list
                     v-bind="link"
+                    :cookies-loaded="args.cookiesLoaded"
+                    :cookies-allowed="args.cookiesAllowed"
                     :theme="args.theme"
                     :businessSupport="args.businessSupportHub"
                     :isHomePage="args.isHomePage"
@@ -106,7 +108,7 @@ const Template = (args) => ({
         >
             <VsRow>
                 <VsCol cols="12">
-                    <VsVideo
+                    <VsVideo :cookies-loaded="args.cookiesLoaded ?? true" :cookies-allowed="args.cookiesAllowed ?? true"
                         videoId="tfk7J6XZju4"
                         class="mb-200"
                         no-js-message="You need Javascript enabled"
@@ -125,6 +127,8 @@ const megalinksIntro = `From the rugged coastline to sparkling city lights,
     there are plenty of places to start your Scottish adventure. `;
 
 const base = {
+    cookiesLoaded: true,
+    cookiesAllowed: true,
     mainTitle: 'More inspiration for your next adventure',
     sectionId: 'more-inspiration-for-your-next-adventure',
     buttonLink: '#',
@@ -227,19 +231,9 @@ export const NoCookies = Template.bind({
 NoCookies.args = {
     ...base,
     ...WithVideo.args,
+    cookiesLoaded: true,
+    cookiesAllowed: false,
 };
-
-NoCookies.decorators = [
-    () => {
-        window.bypassCookiesRequired = false;
-
-        return {
-            template: `
-                <story/>
-            `,
-        };
-    },
-];
 
 export const NoJavascript = Template.bind({
 });
@@ -265,19 +259,9 @@ export const GreyThemeNoCookies = Template.bind({
 GreyThemeNoCookies.args = {
     ...base,
     ...GreyTheme.args,
+    cookiesLoaded: true,
+    cookiesAllowed: false,
 };
-
-GreyThemeNoCookies.decorators = [
-    () => {
-        window.bypassCookiesRequired = false;
-
-        return {
-            template: `
-                <story/>
-            `,
-        };
-    },
-];
 
 export const GreyThemeNoJavascript = Template.bind({
 });

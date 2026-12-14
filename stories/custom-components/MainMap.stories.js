@@ -24,12 +24,14 @@ const Template = (args) => ({
     },
     template: `
         <div :class="args.jsDisabled ? 'no-js' : ''">
-            <VsMainMap v-bind="args" />
+            <VsMainMap :cookies-loaded="args.cookiesLoaded ?? true" :cookies-allowed="args.cookiesAllowed ?? true" v-bind="args" />
         </div>
     `,
 });
 
 const base = {
+    cookiesLoaded: true,
+    cookiesAllowed: true,
     mapId: '80fe83bd0f6b4f3f24adc270',
     mapTypeVector: true,
     center: {
@@ -126,16 +128,6 @@ export const NoCookies = Template.bind();
 
 NoCookies.args = {
     ...base,
+    cookiesLoaded: true,
+    cookiesAllowed: false,
 };
-
-NoCookies.decorators = [
-    () => {
-        window.bypassCookiesRequired = false;
-
-        return {
-            template: `
-                <story/>
-            `,
-        };
-    },
-];

@@ -107,9 +107,7 @@ export default {
     },
     methods: {
         manageCookies() {
-            if (typeof CookieControl !== 'undefined') {
-                CookieControl.open();
-            }
+            window.dispatchEvent(new Event('vs:open-cookie-preferences'));
         },
     },
 };

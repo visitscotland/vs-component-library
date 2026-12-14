@@ -6,7 +6,6 @@ import VsEmbedWrapper from '../EmbedWrapper.vue';
 
 config.global.renderStubDefaultSlot = true;
 
-jest.mock('@/mixins/verifyCookiesMixin.js');
 
 const introContent = 'Intro text';
 const noJsContent = 'Js is off';
@@ -21,6 +20,8 @@ const factoryShallowMount = () => shallowMount(VsEmbedWrapper, {
         'embed-widget': widgetcontent,
     },
     propsData: {
+        cookiesLoaded: true,
+        cookiesAllowed: true,
         noCookieText: noCookiesContent,
         errorText: errorContent,
         noJsText: noJsContent,
@@ -34,6 +35,8 @@ const factoryMount = () => mount(VsEmbedWrapper, {
         'embed-widget': widgetcontent,
     },
     propsData: {
+        cookiesLoaded: true,
+        cookiesAllowed: true,
         noCookieText: noCookiesContent,
         errorText: errorContent,
         noJsText: noJsContent,
@@ -50,8 +53,8 @@ describe('VsEmbedWrapper', () => {
     describe(':props', () => {
         it('should render an introduction if there is slot content and cookies have been initialised', async() => {
             const wrapper = factoryShallowMount();
-            wrapper.setData({
-                cookieManagerLoaded: true,
+            wrapper.setProps({
+                cookiesLoaded: true,
             });
             await wrapper.vm.$nextTick();
 
@@ -63,8 +66,8 @@ describe('VsEmbedWrapper', () => {
             wrapper.setProps({
                 noCookiesRequired: true,
             });
-            wrapper.setData({
-                cookieManagerLoaded: false,
+            wrapper.setProps({
+                cookiesLoaded: false,
             });
             await wrapper.vm.$nextTick();
 
@@ -73,8 +76,8 @@ describe('VsEmbedWrapper', () => {
 
         it('should not render an introduction if cookies have not been initialised', async() => {
             const wrapper = factoryShallowMount();
-            wrapper.setData({
-                cookieManagerLoaded: false,
+            wrapper.setProps({
+                cookiesLoaded: false,
             });
             await wrapper.vm.$nextTick();
 
@@ -84,13 +87,14 @@ describe('VsEmbedWrapper', () => {
         it('should not render an introduction if there is no slot content', async() => {
             const wrapper = shallowMount(VsEmbedWrapper, {
                 propsData: {
+                    cookiesLoaded: true,
+                    cookiesAllowed: true,
                     noCookieText: noCookiesContent,
                     errorText: errorContent,
                     noJsText: noJsContent,
                 },
                 data() {
                     return {
-                        cookieManagerLoaded: true,
                     };
                 },
             });
@@ -104,8 +108,8 @@ describe('VsEmbedWrapper', () => {
             wrapper.setProps({
                 noCookiesRequired: true,
             });
-            wrapper.setData({
-                cookieManagerLoaded: true,
+            wrapper.setProps({
+                cookiesLoaded: true,
             });
             await wrapper.vm.$nextTick();
 
@@ -115,8 +119,8 @@ describe('VsEmbedWrapper', () => {
 
         it('should display a warning div if cookies have not been accepted', async() => {
             const wrapper = factoryMount();
-            await wrapper.setData({
-                requiredCookiesAllowed: false,
+            await wrapper.setProps({
+                cookiesAllowed: false,
             });
             await wrapper.vm.$nextTick();
 
@@ -126,8 +130,8 @@ describe('VsEmbedWrapper', () => {
 
         it('should pass content inserted into the `extraContent` prop to the warning', async() => {
             const wrapper = factoryMount();
-            await wrapper.setData({
-                requiredCookiesAllowed: false,
+            await wrapper.setProps({
+                cookiesAllowed: false,
             });
             await wrapper.vm.$nextTick();
 
@@ -136,8 +140,8 @@ describe('VsEmbedWrapper', () => {
 
         it('should display a warning div if cookies have not been initialised', async() => {
             const wrapper = factoryShallowMount();
-            wrapper.setData({
-                cookieManagerLoaded: false,
+            wrapper.setProps({
+                cookiesLoaded: false,
             });
             await wrapper.vm.$nextTick();
 
@@ -147,9 +151,9 @@ describe('VsEmbedWrapper', () => {
 
         it('should not display a warning div if cookies are initialised and have been accepted', async() => {
             const wrapper = factoryMount();
-            await wrapper.setData({
-                requiredCookies: [],
-                cookieManagerLoaded: true,
+            await wrapper.setProps({
+                cookiesLoaded: true,
+                cookiesAllowed: true,
             });
             await wrapper.vm.$nextTick();
 
@@ -162,8 +166,8 @@ describe('VsEmbedWrapper', () => {
             await wrapper.setProps({
                 noCookiesRequired: true,
             });
-            wrapper.setData({
-                cookieManagerLoaded: false,
+            wrapper.setProps({
+                cookiesLoaded: false,
             });
             await wrapper.vm.$nextTick();
 
@@ -173,8 +177,8 @@ describe('VsEmbedWrapper', () => {
 
         it('should set correct warning type to `cookie` if cookies have been initialised', async() => {
             const wrapper = factoryShallowMount();
-            wrapper.setData({
-                requiredCookiesAllowed: false,
+            wrapper.setProps({
+                cookiesAllowed: false,
             });
             await wrapper.vm.$nextTick();
 
@@ -184,8 +188,8 @@ describe('VsEmbedWrapper', () => {
 
         it('should set correct warning type to `normal` if cookies fail to initialise', async() => {
             const wrapper = factoryShallowMount();
-            wrapper.setData({
-                cookieManagerLoaded: false,
+            wrapper.setProps({
+                cookiesLoaded: false,
             });
             await wrapper.vm.$nextTick();
 
@@ -197,8 +201,8 @@ describe('VsEmbedWrapper', () => {
     describe(':slots', () => {
         it('renders content inserted into the `embed-intro-copy` slot', async() => {
             const wrapper = factoryShallowMount();
-            wrapper.setData({
-                cookieManagerLoaded: true,
+            wrapper.setProps({
+                cookiesLoaded: true,
             });
             await wrapper.vm.$nextTick();
 
@@ -212,8 +216,8 @@ describe('VsEmbedWrapper', () => {
 
         it('renders content inserted into the `embedIntroCopyNoCookies` slot', async() => {
             const wrapper = factoryMount();
-            wrapper.setData({
-                requiredCookiesAllowed: false,
+            wrapper.setProps({
+                cookiesAllowed: false,
             });
 
             await wrapper.vm.$nextTick();

@@ -63,7 +63,7 @@ const Template = (args) => ({
                     :alternate="args.alternate"
                 >
                     <template v-slot:vs-single-image>
-                        <VsImageWithCaption
+                        <VsImageWithCaption :cookies-loaded="args.cookiesLoaded ?? true" :cookies-allowed="args.cookiesAllowed ?? true"
                             mobile-overlap
                             :altText="args.altText"
                             :imageSrc="args.imageSrc"
@@ -117,7 +117,7 @@ const Template = (args) => ({
             >
             <VsRow>
                 <VsCol cols="12">
-                    <VsVideo
+                    <VsVideo :cookies-loaded="args.cookiesLoaded ?? true" :cookies-allowed="args.cookiesAllowed ?? true"
                         videoId="g-Fhvj7vW-E"
                         class="mb-200"
                         cookie-btn-text="Manage cookies"
@@ -141,6 +141,8 @@ const megalinksIntro = `From the rugged coastline to sparkling city lights,
     there are plenty of places to start your Scottish adventure. `;
 
 const base = {
+    cookiesLoaded: true,
+    cookiesAllowed: true,
     mainTitle: 'Uncover Scotland\'s regions',
     buttonLink: '#',
     buttonText: 'View our map of Scotland',
@@ -218,19 +220,9 @@ export const NoCookies = Template.bind({
 NoCookies.args = {
     ...base,
     ...WithVideo.args,
+    cookiesLoaded: true,
+    cookiesAllowed: false,
 };
-
-NoCookies.decorators = [
-    () => {
-        window.bypassCookiesRequired = false;
-
-        return {
-            template: `
-                <story/>
-            `,
-        };
-    },
-];
 
 export const NoJavascript = Template.bind({
 });
@@ -256,19 +248,9 @@ export const GreyThemeNoCookies = Template.bind({
 GreyThemeNoCookies.args = {
     ...base,
     ...GreyTheme.args,
+    cookiesLoaded: true,
+    cookiesAllowed: false,
 };
-
-GreyThemeNoCookies.decorators = [
-    () => {
-        window.bypassCookiesRequired = false;
-
-        return {
-            template: `
-                <story/>
-            `,
-        };
-    },
-];
 
 export const GreyThemeNoJavascript = Template.bind({
 });

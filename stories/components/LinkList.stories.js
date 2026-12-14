@@ -62,7 +62,7 @@ const Template = (args) => ({
             >
                 <VsRow>
                     <VsCol cols="12">
-                        <VsVideo
+                        <VsVideo :cookies-loaded="args.cookiesLoaded ?? true" :cookies-allowed="args.cookiesAllowed ?? true"
                             videoId="g-Fhvj7vW-E"
                             class="mb-200"
                             cookie-btn-text="Manage cookies"
@@ -77,6 +77,8 @@ const Template = (args) => ({
 });
 
 const base = {
+    cookiesLoaded: true,
+    cookiesAllowed: true,
     linkList: [
         {
             title: 'Ski Accommodation',

@@ -3,7 +3,7 @@
         class="vs-video-youtube"
         data-test="vs-video-youtube"
     >
-        <div v-if="cookiesAllowed && (!lazyLoad || isLoaded)">
+        <div v-if="(cookiesLoaded && cookiesAllowed) && (!lazyLoad || isLoaded)">
             <VueYoutube
                 :autoplay="0"
                 :video-id="videoId"
@@ -44,16 +44,13 @@
 </template>
 
 <script>
+import consentProps from '@/utils/consent-props';
 import VueYoutube from 'vue-youtube-vue-3';
 import VsWarning from '@/components/warning/Warning.vue';
 
 import useVideoStore from '@/stores/video.store';
 import jsIsDisabled from '@/utils/js-is-disabled';
-import requiredCookiesData from '@/utils/required-cookies-data';
-import verifyCookiesMixin from '../../../mixins/verifyCookiesMixin';
 import dataLayerMixin from '../../../mixins/dataLayerMixin';
-
-const cookieValues = requiredCookiesData.youtube;
 
 let videoStore = null;
 
@@ -63,8 +60,9 @@ export default {
         VueYoutube,
         VsWarning,
     },
-    mixins: [dataLayerMixin, verifyCookiesMixin],
+    mixins: [dataLayerMixin],
     props: {
+        ...consentProps,
         /**
          * The YouTube ID for the video
          */
@@ -145,7 +143,6 @@ export default {
             playerVars: {
                 hl: this.language,
             },
-            requiredCookies: cookieValues,
             duration: {
                 minutes: 0,
                 seconds: 0,

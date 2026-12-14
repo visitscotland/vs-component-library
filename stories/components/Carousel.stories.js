@@ -38,7 +38,7 @@ const Template = (args) => ({
                 :slidesMd="args.slidesMd"
                 :slidesLg="args.slidesLg"
             >
-                <VsCarouselSlide
+                <VsCarouselSlide :cookies-loaded="args.cookiesLoaded ?? true" :cookies-allowed="args.cookiesAllowed ?? true"
                     v-for="n in ['0','1','2','3','4','5','6','7','8','9','10','11']"
                     :key="n"
                     v-bind="args"
@@ -60,6 +60,8 @@ const Template = (args) => ({
 });
 
 const base = {
+    cookiesLoaded: true,
+    cookiesAllowed: true,
     nextText: 'Next Page',
     prevText: 'Prev Page',
     slidesXs: 1,

@@ -1,5 +1,5 @@
 export default `
-    <VsVideo 
+    <VsVideo :cookies-loaded="true" :cookies-allowed="true"
         video-id="h9bQwcndGfo"
         error-message="Sorry, something's gone wrong. Please try again later"
         no-js-message="You need Javascript enabled to see this video"

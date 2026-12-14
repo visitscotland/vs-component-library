@@ -66,7 +66,7 @@ const Template = (args) => ({
         <div
             :class="args.jsDisabled ? 'no-js' : ''"
         >
-            <VsStretchedLinkCard v-bind="args">
+            <VsStretchedLinkCard :cookies-loaded="args.cookiesLoaded ?? true" :cookies-allowed="args.cookiesAllowed ?? true" v-bind="args">
                 <template
                     v-if="${'default' in args}"
                     v-slot
@@ -126,6 +126,8 @@ const Template = (args) => ({
 });
 
 const base = {
+    cookiesLoaded: true,
+    cookiesAllowed: true,
     link: 'https://visitscotland.com',
     type: 'internal',
     imgSrc: 'https://cimg.visitscotland.com/cms-images/attractions/outlander/claire-standing-stones-craigh-na-dun-outlander',

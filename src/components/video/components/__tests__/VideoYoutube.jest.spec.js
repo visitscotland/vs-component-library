@@ -3,7 +3,6 @@ import axe from '@/../test/unit/helpers/axe-helper';
 import { setActivePinia, createPinia } from 'pinia';
 import VsVideoYoutube from '../VideoYoutube.vue';
 
-jest.mock('@/mixins/verifyCookiesMixin.js');
 
 config.global.renderStubDefaultSlot = true;
 
@@ -19,6 +18,8 @@ const cookieButtonContent = 'Manage cookies';
 function mountOptions() {
     return {
         propsData: {
+            cookiesLoaded: true,
+            cookiesAllowed: true,
             videoId,
             singleMinuteDescriptor,
             pluralMinuteDescriptor,
@@ -34,6 +35,8 @@ function mountOptions() {
 const factoryShallowMount = (props = {
 }) => shallowMount(VsVideoYoutube, {
     props: {
+        cookiesLoaded: true,
+        cookiesAllowed: true,
         ...mountOptions().propsData,
         ...props,
     },
@@ -61,8 +64,9 @@ describe('VsVideo', () => {
         it('should pass a videoId prop to the youtube component', async() => {
             const wrapper = factoryShallowMount();
 
-            await wrapper.setData({
-                requiredCookies: [],
+            await wrapper.setProps({
+                cookiesLoaded: true,
+                cookiesAllowed: true,
             });
 
             await wrapper.vm.$nextTick();

@@ -1,5 +1,7 @@
 <template>
     <VsStretchedLinkCard
+        :cookies-loaded="cookiesLoaded"
+        :cookies-allowed="cookiesAllowed"
         v-if="featuredEvent"
         :link="featuredEvent.productLink.link"
         type="internal"
@@ -37,6 +39,7 @@
 </template>
 
 <script>
+import consentProps from '@/utils/consent-props';
 import VsStretchedLinkCard from '@/components/stretched-link-card/StretchedLinkCard.vue';
 
 import axios from 'axios';
@@ -55,6 +58,7 @@ export default {
         VsStretchedLinkCard,
     },
     props: {
+        ...consentProps,
         /**
         * URL to retrieve the information about the featured event
         * from, if no response do not display

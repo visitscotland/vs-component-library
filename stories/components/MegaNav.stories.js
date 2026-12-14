@@ -120,7 +120,7 @@ const Template = (args) => ({
                             v-slot:nav-featured-event
                             v-if="item.title === 'Things to do'"
                         >
-                            <VsMegaNavFeaturedEvent
+                            <VsMegaNavFeaturedEvent :cookies-loaded="args.cookiesLoaded ?? true" :cookies-allowed="args.cookiesAllowed ?? true"
                                 source-url="https://www.visitscotland.com/data/component/cannedsearch?prodtypes=even&locplace=&locprox=&loc=Scotland&size=1"
                             />
                         </template>
@@ -129,7 +129,7 @@ const Template = (args) => ({
                             v-slot:nav-featured-item
                             v-if="item.title === 'Accommodation' || item.title === 'Inspiration'"
                         >
-                            <VsMegaNavFeaturedItem
+                            <VsMegaNavFeaturedItem :cookies-loaded="args.cookiesLoaded ?? true" :cookies-allowed="args.cookiesAllowed ?? true"
                                 link="www.visitscotland.com"
                                 img-url="fixtures/carousel/claire-standing-stones-craigh-na-dun-outlander.jfif"
                                 img-alt="Alt text"
@@ -155,7 +155,7 @@ const Template = (args) => ({
                             v-slot:nav-featured-item-left
                             v-if="item.title === 'Inspiration'"
                         >
-                            <VsMegaNavFeaturedItem
+                            <VsMegaNavFeaturedItem :cookies-loaded="args.cookiesLoaded ?? true" :cookies-allowed="args.cookiesAllowed ?? true"
                                 link="www.visitscotland.com"
                                 img-url="fixtures/carousel/claire-standing-stones-craigh-na-dun-outlander.jfif"
                                 img-alt="Alt text"
@@ -249,14 +249,14 @@ const Template = (args) => ({
                                 <template
                                     v-if="item.title === 'Things to do'"
                                 >
-                                    <VsMegaNavFeaturedEvent
+                                    <VsMegaNavFeaturedEvent :cookies-loaded="args.cookiesLoaded ?? true" :cookies-allowed="args.cookiesAllowed ?? true"
                                         source-url="https://develop-nightly.visitscotland.com/data/component/cannedsearch?prodtypes=even&locplace=&locprox=&loc=Scotland&size=1"
                                     />
                                 </template>
                                 <template
                                     v-if="item.title === 'Accommodation' || item.title === 'Inspiration'"
                                 >
-                                    <VsMegaNavFeaturedItem
+                                    <VsMegaNavFeaturedItem :cookies-loaded="args.cookiesLoaded ?? true" :cookies-allowed="args.cookiesAllowed ?? true"
                                         link="www.visitscotland.com"
                                         img-url="fixtures/carousel/claire-standing-stones-craigh-na-dun-outlander.jfif"
                                         img-alt="Alt text"
@@ -287,6 +287,8 @@ const Template = (args) => ({
 });
 
 const base = {
+    cookiesLoaded: true,
+    cookiesAllowed: true,
     href: '#',
     menuToggleAltText: 'Toggle Menu',
     searchButtonText: 'Search',

@@ -48,21 +48,6 @@ const preview = {
             },
         },
     },
-    decorators: [
-        (story) => {
-            window.bypassCookiesRequired = true;
-            window.bypassCookiesLoaded = true;
-
-            return {
-              	components: {
-                    story, 
-                },
-                template: `
-					<story/>
-				`,
-            };
-        },
-    ],
     tags: ['autodocs'],
 };
 
