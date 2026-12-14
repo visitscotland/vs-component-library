@@ -1,3 +1,10 @@
+# [5.92.0](https://github.com/visitscotland/vs-component-library/compare/v5.91.0...v5.92.0) (2026-12-14)
+
+
+### Features
+
+* **images:** apply resizer to spotlight backgrounds ([9f9a804](https://github.com/visitscotland/vs-component-library/commit/9f9a8043bc00151ca008c4cb6dc54f3d5e013900))
+
 # [5.91.0](https://github.com/visitscotland/vs-component-library/compare/v5.90.0...v5.91.0) (2026-12-14)
 
 
