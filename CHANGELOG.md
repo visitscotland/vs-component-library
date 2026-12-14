@@ -1,3 +1,9 @@
+# Changelog
+
+All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
+
+## [6.0.0](https://github.com/visitscotland/vs-component-library/compare/v5.93.0...v6.0.0) (2026-12-14)
+
 # [5.93.0](https://github.com/visitscotland/vs-component-library/compare/v5.92.0...v5.93.0) (2026-12-14)
 
 
