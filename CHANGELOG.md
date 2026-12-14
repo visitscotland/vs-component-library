@@ -1,3 +1,18 @@
+# [5.91.0](https://github.com/visitscotland/vs-component-library/compare/v5.90.0...v5.91.0) (2026-12-14)
+
+
+### Features
+
+* **chromatic:** try and force rebuilds ([7787396](https://github.com/visitscotland/vs-component-library/commit/7787396f331666cacf3ea71bfe0f7356dd1a1907))
+* **images:** ensure images retain proper aspect ratio with auto ([4046793](https://github.com/visitscotland/vs-component-library/commit/4046793bfa972358734b9bde8337e9b263037342))
+* **images:** extend fix to fluid images ([2aff093](https://github.com/visitscotland/vs-component-library/commit/2aff0933b22e582612d8f138aa00d65170d2a30a))
+* **images:** improve consistency of lazy loading approach ([8287c02](https://github.com/visitscotland/vs-component-library/commit/8287c021e1bb7d9560940c94262aeb7ab3c62a6a))
+* **images:** remove persistence, only use auto on 3/2 ([70428ef](https://github.com/visitscotland/vs-component-library/commit/70428efb6b7f62fedb613c9e154da0f8c2fdcb6b))
+* **images:** test aspect ratio persistence ([99484f0](https://github.com/visitscotland/vs-component-library/commit/99484f083eb6290190d1819600b3dc28cf5bb215))
+* **images:** use sizes auto for lazy loaded images ([bb3eb76](https://github.com/visitscotland/vs-component-library/commit/bb3eb76eefb26234a00d436dd6b46c61ff58b234))
+* **videos:** ensure video posters use image resizer ([b17c9f8](https://github.com/visitscotland/vs-component-library/commit/b17c9f8873790ce7ec34825b6cc7f854060ddf5c))
+* **videos:** update html5 video test ([97b3618](https://github.com/visitscotland/vs-component-library/commit/97b3618de22eb4b6578fa8e3ab9afbca6b3452fb))
+
 # [5.90.0](https://github.com/visitscotland/vs-component-library/compare/v5.89.0...v5.90.0) (2026-12-08)
 
 
