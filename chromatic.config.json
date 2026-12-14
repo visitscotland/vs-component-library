@@ -2,5 +2,11 @@
   "projectId": "Project:646df3398f07e38a95184dbb",
   "zip": true,
   "onlyChanged": true,
+  "externals": [
+    "chromatic.config.json",
+    "src/components/img/**",
+    "src/mixins/imgSizesMixin.js",
+    "src/mixins/srcSetMixin.js"
+  ],
   "exitOnceUploaded": true
 }

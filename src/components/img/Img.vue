@@ -1,5 +1,6 @@
 <template>
     <BImg
+        v-image-loading="useLazyLoading"
         v-bind="$attrs"
         :src="src"
         :alt="alt"
@@ -20,13 +21,14 @@
 </template>
 
 <script>
+import { normalizeClass } from 'vue';
 import { BImg } from 'bootstrap-vue-next';
 import srcSetMixin from '../../mixins/srcSetMixin';
 import imgSizesMixin from '../../mixins/imgSizesMixin';
 
 /**
- * A responsive image component that displays images efficiently 
- * across devices while supporting accessibility, 
+ * A responsive image component that displays images efficiently
+ * across devices while supporting accessibility,
  * responsive loading, and performance optimisation.
  *
  * @displayName Img
@@ -38,6 +40,15 @@ export default {
     release: '0.0.1',
     components: {
         BImg,
+    },
+    directives: {
+        imageLoading: {
+            // BImg patches src/srcset before loading. Set loading before Vue
+            // patches any attributes, so a lazy image cannot start an eager fetch.
+            created(image, binding) {
+                image.setAttribute('loading', binding.value ? 'lazy' : 'eager');
+            },
+        },
     },
     mixins: [
         srcSetMixin,
@@ -128,6 +139,8 @@ export default {
         },
         /**
          * Generate the sizes attribute for responsive raster images.
+         * Lazy images using the 3:2 utility opt into auto sizing during SSR.
+         * Other images retain the calculated grid sizes throughout loading.
          * Omitted for SVGs.
          */
         resolvedSizes() {
@@ -135,7 +148,11 @@ export default {
                 return null;
             }
 
-            return this.computedSizes;
+            const hasAspectRatio = normalizeClass(this.$attrs.class)
+                .split(/\s+/).includes('aspect-ratio-3-2');
+
+            return this.useLazyLoading && hasAspectRatio
+                ? `auto, ${this.computedSizes}` : this.computedSizes;
         },
         /**
          * Apply the LQIP background while the image loads.
@@ -143,11 +160,8 @@ export default {
          * This is removed once the image has loaded.
          */
         imgStyle() {
-            if (this.useGenericLqip
-                || this.isSvg
-                || !this.resolvedLowResImage
-                || this.imageLoaded
-            ) {
+            if (this.useGenericLqip || this.isSvg
+                || !this.resolvedLowResImage || this.imageLoaded) {
                 return null;
             }
 
@@ -195,6 +209,11 @@ export default {
             }
 
             return this.fullSrcSet;
+        },
+    },
+    watch: {
+        src() {
+            this.imageLoaded = false;
         },
     },
 };

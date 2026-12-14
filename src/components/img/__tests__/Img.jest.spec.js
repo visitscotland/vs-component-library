@@ -1,4 +1,6 @@
 import { shallowMount, mount } from '@vue/test-utils';
+import { createSSRApp } from 'vue';
+import { renderToString } from 'vue/server-renderer';
 import axe from '@/../test/unit/helpers/axe-helper';
 import VsImg from '../Img.vue';
 
@@ -45,6 +47,25 @@ describe('VsImg', () => {
     });
 
     describe(':props', () => {
+        it.each([true, false])('sets loading before src when useLazyLoading is %s', (lazy) => {
+            const original = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+            const loadingAtSourceAssignment = [];
+            const setter = jest.spyOn(HTMLImageElement.prototype, 'src', 'set')
+                .mockImplementation(function setSource(value) {
+                    loadingAtSourceAssignment.push(this.getAttribute('loading'));
+                    original.set.call(this, value);
+                });
+            try {
+                factoryMount({
+                    useLazyLoading: lazy,
+                });
+
+                expect(loadingAtSourceAssignment).toEqual([lazy ? 'lazy' : 'eager']);
+            } finally {
+                setter.mockRestore();
+            }
+        });
+
         it('should accept and render a `src` property', () => {
             const wrapper = factoryShallowMount();
 
@@ -154,6 +175,7 @@ describe('VsImg', () => {
         it('should construct a full width `sizes` attribute if no grid properties are provided', () => {
             const wrapper = factoryMount();
 
+            expect(wrapper.attributes('loading')).toBe('lazy');
             expect(wrapper.attributes('sizes')).toBe('100vw');
         });
 
@@ -169,6 +191,77 @@ describe('VsImg', () => {
             );
 
             expect(wrapper.attributes('sizes')).toBe('(min-width: 992px) 25vw, (min-width: 769px) 50vw, 100vw');
+        });
+
+        it.each([
+            'w-100 aspect-ratio-3-2 object-fit-cover',
+            ['w-100', ['aspect-ratio-3-2']],
+            {
+                'aspect-ratio-3-2': true,
+                'w-100': true,
+            },
+        ])('renders auto sizes in server HTML for class %j', async(classes) => {
+            const html = await renderToString(createSSRApp(VsImg, {
+                src: imgUrl,
+                class: classes,
+            }));
+
+            expect(html).toContain('sizes="auto, 100vw"');
+            expect(html).toContain('loading="lazy"');
+        });
+
+        it.each([
+            'w-100',
+            'not-aspect-ratio-3-2',
+            {
+                'aspect-ratio-3-2': false,
+            },
+        ])('retains the server fallback for class %j', async(classes) => {
+            const html = await renderToString(createSSRApp(VsImg, {
+                src: imgUrl,
+                class: classes,
+            }));
+
+            expect(html).toContain('sizes="100vw"');
+            expect(html).not.toContain('sizes="auto');
+        });
+
+        it('keeps eager images on the fallback even with the ratio class', async() => {
+            const html = await renderToString(createSSRApp(VsImg, {
+                src: imgUrl,
+                class: 'aspect-ratio-3-2',
+                useLazyLoading: false,
+            }));
+
+            expect(html).toContain('sizes="100vw"');
+            expect(html).toContain('loading="eager"');
+        });
+
+        it('omits sizes for SVGs even with the ratio class', async() => {
+            const html = await renderToString(createSSRApp(VsImg, {
+                src: 'https://example.com/image.svg',
+                class: 'aspect-ratio-3-2',
+            }));
+
+            expect(html).not.toContain('sizes=');
+        });
+
+        it('keeps natural images on the fallback after loading', async() => {
+            const wrapper = factoryMount();
+            await wrapper.trigger('load');
+
+            expect(wrapper.attributes('sizes')).toBe('100vw');
+            expect(wrapper.element.style.length).toBe(0);
+        });
+
+        it('resets the placeholder when src changes', async() => {
+            const wrapper = factoryMount();
+            await wrapper.trigger('load');
+            await wrapper.setProps({
+                src: 'https://example.com/portrait.jpg',
+            });
+
+            expect(wrapper.element.style.backgroundImage).toContain('portrait.jpg?size=xxs');
         });
     });
 
