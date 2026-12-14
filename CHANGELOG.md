@@ -1,3 +1,11 @@
+# [5.93.0](https://github.com/visitscotland/vs-component-library/compare/v5.92.0...v5.93.0) (2026-12-14)
+
+
+### Features
+
+* **cookies:** correct cookie status on some stories ([15cd22d](https://github.com/visitscotland/vs-component-library/commit/15cd22da962eb90987185b6185a25295b5496d5a))
+* **cookies:** extract cookie consent from library ([5c10806](https://github.com/visitscotland/vs-component-library/commit/5c10806fb1b6cff5e2449fb5b3a3b655dd68bbec))
+
 # [5.92.0](https://github.com/visitscotland/vs-component-library/compare/v5.91.0...v5.92.0) (2026-12-14)
 
 
