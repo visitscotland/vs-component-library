@@ -6,7 +6,7 @@
         <template v-if="isReducedMotion || !videoSrc">
             <VsImg
                 class="vs-video-html5__fallback-image"
-                :src="posterImageSrc"
+                :src="specificImgSize('lg', posterImageSrc)"
             />
         </template>
 
@@ -18,7 +18,7 @@
                 @ended="isPlaying = false"
                 :id="videoId"
                 class="vs-video-html5__player img-zoom-on-hover"
-                :poster="posterImageSrc"
+                :poster="specificImgSize('lg', posterImageSrc)"
                 aria-hidden="true"
                 :loop="!lazyLoad || isLoaded"
                 :muted="!lazyLoad || isLoaded"
@@ -54,6 +54,7 @@
 import VsToggleButton from '@/components/toggle-button/ToggleButton.vue';
 import VsImg from '@/components/img/Img.vue';
 import prefersReducedMotion from '@/utils/prefers-reduced-motion';
+import srcSetMixin from '@/mixins/srcSetMixin';
 
 export default {
     name: 'VsVideoHtml5',
@@ -63,6 +64,7 @@ export default {
         VsToggleButton,
         VsImg,
     },
+    mixins: [srcSetMixin],
     inject: {
         registerMedia: {
             default: null,

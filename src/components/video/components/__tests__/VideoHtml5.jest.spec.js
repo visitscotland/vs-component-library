@@ -71,12 +71,26 @@ describe('VsVideoHtml5', () => {
             expect(wrapper.find('source').attributes('src')).toBe(src);
         });
 
-        it('passes posterImageSrc to the video element', () => {
+        it('requests the largest resizer size for the video poster', () => {
             const wrapper = factoryShallowMount({
                 posterImageSrc: 'poster.jpg',
             });
 
-            expect(wrapper.find('video').attributes('poster')).toBe('poster.jpg');
+            expect(wrapper.find('video').attributes('poster')).toBe('poster.jpg?size=lg');
+        });
+
+        it('preserves existing poster query parameters', () => {
+            const wrapper = factoryShallowMount({
+                posterImageSrc: 'poster.jpg?foo=bar',
+            });
+
+            expect(wrapper.find('video').attributes('poster')).toBe('poster.jpg?foo=bar&size=lg');
+        });
+
+        it('keeps an absent poster empty', () => {
+            const wrapper = factoryShallowMount();
+
+            expect(wrapper.find('video').attributes('poster')).toBe('');
         });
 
         it('should set preload to none when lazyLoad is true', () => {
@@ -171,13 +185,13 @@ describe('VsVideoHtml5', () => {
             expect(wrapper.find('video').exists()).toBe(false);
         });
 
-        it('passes posterImageSrc to the fallback image', () => {
+        it('passes posterImageSrc to the fallback image with appropriate query param', () => {
             mockMatchMedia(true);
             const wrapper = factoryShallowMount({
                 posterImageSrc: 'poster.jpg',
             });
 
-            expect(wrapper.find('vs-img-stub').attributes('src')).toBe('poster.jpg');
+            expect(wrapper.find('vs-img-stub').attributes('src')).toBe('poster.jpg?size=lg');
         });
 
         it('does not render the toggle button when prefersReducedMotion is true', () => {
