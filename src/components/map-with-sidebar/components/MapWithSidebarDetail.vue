@@ -6,6 +6,7 @@
         <VsImg
             v-if="typeof contentData.properties.image !== 'undefined'"
             :src="contentData.properties.image"
+            :alt="contentData?.properties?.imageAlt"
             class="vs-map-with-sidebar-detail__image mb-125 mb-lg-075"
         />
 

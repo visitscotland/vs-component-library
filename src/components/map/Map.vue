@@ -846,8 +846,9 @@ export default {
          */
         getPopupHtml(feature) {
             if (feature.properties.imageSrc && feature.properties.stopCount) {
+                const imageAlt = feature?.properties?.imageAlt ?? '';
                 return `
-                    <img class="vs-map__popup-image" src="${feature.properties.imageSrc}" />
+                    <img class="vs-map__popup-image" src="${feature.properties.imageSrc}" alt="${imageAlt}" />
                     <div>
                         <h4 class="vs-map__popup-subtitle">Stop ${feature.properties.stopCount}</h4>
                         <p class="vs-map__popup-title">${feature.properties.title}</p>

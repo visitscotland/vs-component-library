@@ -5,7 +5,6 @@
         :class="isActive ? 'vs-map-with-sidebar-list-item--hovered' : ''"
         data-test="vs-map-with-sidebar-list-item"
         @click="showItemDetail(formattedData)"
-        @keyup.enter="showItemDetail(formattedData)"
         @mouseover="itemHover(formattedData)"
         @mouseleave="itemHover('')"
         @focusin="itemHover(formattedData)"
@@ -16,6 +15,7 @@
             <VsImg
                 v-if="typeof formattedData.properties.image !== 'undefined'"
                 :src="formattedData.properties.image"
+                :alt="formattedData?.properties?.imageAlt"
                 class="vs-map-with-sidebar-list-item__img"
             />
         </div>

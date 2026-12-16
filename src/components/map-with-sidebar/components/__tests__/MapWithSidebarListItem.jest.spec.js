@@ -10,6 +10,7 @@ const itemDataObj = {
         title: 'Glasgow',
         id: 'glasgow',
         image: 'https://cimg.visitscotland.com/cms-images/attractions/outlander/claire-standing-stones-craigh-na-dun-outlander?size=sm',
+        imageAlt: 'Standing stones at sunset',
     },
 };
 
@@ -46,6 +47,13 @@ describe('VsMapWithSidebarListItem', () => {
             const wrapper = factoryShallowMount();
             await wrapper.vm.$nextTick();
             expect(wrapper.text()).toBe('Glasgow');
+        });
+
+        it('should pass image alt text to VsImg when provided', () => {
+            const wrapper = factoryShallowMount();
+            const img = wrapper.find('vs-img-stub');
+
+            expect(img.attributes('alt')).toBe('Standing stones at sunset');
         });
     });
 

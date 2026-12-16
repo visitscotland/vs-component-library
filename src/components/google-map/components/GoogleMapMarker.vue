@@ -22,6 +22,7 @@
         @focus="props.markerTooltipsEnabled ? showTooltip() : bringToFront()"
         @focusout="focusOutBehaviour"
         @keydown.enter="$emit('markerClick', props.featureData)"
+        @keydown.space.prevent="$emit('markerClick', props.featureData)"
     >
         <VsTooltip
             v-if="props.markerTooltipsEnabled"

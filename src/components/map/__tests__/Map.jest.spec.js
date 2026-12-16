@@ -63,6 +63,31 @@ describe('VsMap', () => {
 
             expect(mockMarkerMethod).toHaveBeenCalled();
         });
+
+        it('should include image alt text in popup html when provided', () => {
+            const popupHtml = wrapper.vm.getPopupHtml({
+                properties: {
+                    imageSrc: 'https://example.com/image.jpg',
+                    imageAlt: 'Map location thumbnail',
+                    stopCount: 2,
+                    title: 'Glasgow',
+                },
+            });
+
+            expect(popupHtml).toContain('alt="Map location thumbnail"');
+        });
+
+        it('should default popup image alt text to empty when missing', () => {
+            const popupHtml = wrapper.vm.getPopupHtml({
+                properties: {
+                    imageSrc: 'https://example.com/image.jpg',
+                    stopCount: 2,
+                    title: 'Glasgow',
+                },
+            });
+
+            expect(popupHtml).toContain('alt=""');
+        });
     });
 
     describe(':accessibility', () => {

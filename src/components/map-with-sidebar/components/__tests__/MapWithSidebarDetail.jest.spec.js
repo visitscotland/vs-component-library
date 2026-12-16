@@ -15,6 +15,7 @@ const factoryShallowMount = () => shallowMount(VsMapWithSidebarDetail, {
                 id: 'aberdeen',
                 description: 'Aberdeen description',
                 image: 'https://cimg.visitscotland.com/cms-images/attractions/outlander/claire-standing-stones-craigh-na-dun-outlander?size=sm',
+                imageAlt: 'Sunrise view of Aberdeen',
                 link: 'https://www.visitscotland.com/',
                 address: {
                     shortAddress: 'New Town, Edinburgh',
@@ -44,6 +45,13 @@ describe('VsMapWithSidebarCategory', () => {
             const img = wrapper.find('vs-img-stub');
 
             expect(img.attributes('src')).toBe('https://cimg.visitscotland.com/cms-images/attractions/outlander/claire-standing-stones-craigh-na-dun-outlander?size=sm');
+        });
+
+        it('should pass image alt text to VsImg when provided', () => {
+            const wrapper = factoryShallowMount();
+            const img = wrapper.find('vs-img-stub');
+
+            expect(img.attributes('alt')).toBe('Sunrise view of Aberdeen');
         });
 
         it('should render a description with the value defined in the `ContentData` prop', () => {

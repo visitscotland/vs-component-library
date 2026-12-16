@@ -148,6 +148,28 @@ describe('VsGoogleMapMarker', () => {
         });
     });
 
+    describe(':keyboard interactions', () => {
+        it('should emit markerClick when Enter is pressed on marker', async() => {
+            const wrapper = factoryMount();
+            const markerWrapper = wrapper.find('[data-test="vs-google-map-marker"]');
+
+            await markerWrapper.trigger('keydown.enter');
+
+            expect(wrapper.emitted('markerClick')).toBeTruthy();
+            expect(wrapper.emitted('markerClick')[0]).toEqual([props.featureData]);
+        });
+
+        it('should emit markerClick when Space is pressed on marker', async() => {
+            const wrapper = factoryMount();
+            const markerWrapper = wrapper.find('[data-test="vs-google-map-marker"]');
+
+            await markerWrapper.trigger('keydown.space');
+
+            expect(wrapper.emitted('markerClick')).toBeTruthy();
+            expect(wrapper.emitted('markerClick')[0]).toEqual([props.featureData]);
+        });
+    });
+
     describe(':accessibility', () => {
         it('should not have aXe accessibility issues', async() => {
             const wrapper = factoryShallowMount();
