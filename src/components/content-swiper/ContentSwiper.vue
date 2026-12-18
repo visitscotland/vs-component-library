@@ -321,6 +321,11 @@ export default {
     .swiper-slide {
         display: flex;
         height: auto;
+
+        > .vs-card {
+            width: 100%;
+            min-width: 0;
+        }
     }
 
     &:has(.swiper-button-lock) {
